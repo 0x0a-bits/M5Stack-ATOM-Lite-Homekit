@@ -1,0 +1,612 @@
+<title>ATOM IR Housings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one 3D stage (model + controls) on top, a 5x2 picker of the ten concepts, then the measurements every design is built on. */
+:root{
+  --bg:#f1f2f4; --panel:#ffffff; --stage:#e7e9ec; --ink:#15181d; --muted:#59616c; --line:#d8dce1;
+  --accent:#cc3a25; --accent-soft:#f6dcd7; --grid-a:#b9bfc7; --grid-b:#d9dde2;
+  --m-pla:#2f8f86; --m-atom:#9a9ea4; --m-ir:#e6e0d2; --m-grove:#d4a72c; --m-beam:#ff3b2f;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1114; --panel:#171a1f; --stage:#13161a; --ink:#e7e9ec; --muted:#98a0aa; --line:#2a2f36;
+  --accent:#ff6b55; --accent-soft:#3a1d18; --grid-a:#3b414a; --grid-b:#23272d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1114; --panel:#171a1f; --stage:#13161a; --ink:#e7e9ec; --muted:#98a0aa; --line:#2a2f36;
+  --accent:#ff6b55; --accent-soft:#3a1d18; --grid-a:#3b414a; --grid-b:#23272d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4.2vw,44px);font-weight:700;line-height:1.05}
+h2{font-size:22px;font-weight:600}
+h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:12px;max-width:68ch}
+header p{color:var(--muted)}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.viewer{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:10px;aspect-ratio:4/3;max-width:100%;overflow:hidden}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.legend{position:absolute;left:12px;bottom:10px;right:12px;display:flex;flex-wrap:wrap;gap:6px 14px;font:12px/1.2 var(--f-mono);color:var(--muted);pointer-events:none}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.hint{position:absolute;top:10px;right:12px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.detail h2{font-size:28px}
+.detail .tag{color:var(--muted)}
+.controls{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:8px;background:var(--stage)}
+.ctl label{display:flex;justify-content:space-between;font-weight:500;font-size:14px}
+.ctl output{font:500 14px var(--f-mono);color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.checks label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+dl.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0;font-size:14px}
+dl.facts dt{color:var(--muted);font:500 12px/1.9 var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+dl.facts dd{margin:0}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pc ul{margin:6px 0 0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.picker{display:flex;flex-direction:column;gap:14px}
+.picker-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.picker-head p{color:var(--muted);font-size:14px}
+.grid{display:grid;gap:12px}
+.grid.short{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.other{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.grid.other .nm{font-size:14px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--muted)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card .thumb{position:relative;aspect-ratio:4/3;background:var(--stage)}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .letter{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font:600 14px var(--f-display);background:var(--panel);border:1px solid var(--line)}
+.card[aria-pressed="true"] .letter{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.card .txt{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.card .nm{font:600 15px var(--f-display)}
+.card .ln{font-size:13px;color:var(--muted);line-height:1.4}
+.card .mt{font:12px var(--f-mono);color:var(--accent);margin-top:2px}
+.specs{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 12px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rules{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.src{font-size:13px;color:var(--muted)}
+.src a{color:var(--accent)}
+.next{border-left:3px solid var(--accent);padding:4px 0 4px 16px;max-width:70ch}
+.err{padding:24px;color:var(--muted)}
+@media (max-width:960px){.stage,.specs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.grid.short{grid-template-columns:minmax(0,1fr)}.grid.other{grid-template-columns:repeat(2,minmax(0,1fr))}.pc{grid-template-columns:1fr}.hint{display:none}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Ceiling fan remote · printed housing</div>
+    <h1>ATOM IR Housings</h1>
+    <p>Ten 3D-printable ways to hold the ATOM Lite and the Unit IR together. Each one leaves an opening for the USB-C cable and lets you change the IR angle toward the ceiling. Drag a model to look around, then move the sliders to see how it aims.</p>
+  </header>
+
+  <section class="stage" aria-label="Selected concept">
+    <div class="viewer" id="viewer">
+      <canvas id="cv" aria-label="3D view of the selected housing"></canvas>
+      <div class="hint">drag to orbit · scroll to zoom</div>
+      <div class="legend">
+        <span><i style="background:var(--m-pla)"></i>printed part</span>
+        <span><i style="background:var(--m-atom)"></i>ATOM Lite</span>
+        <span><i style="background:var(--m-ir)"></i>Unit IR</span>
+        <span><i style="background:var(--m-beam);opacity:.5"></i>IR aim</span>
+        <span><i style="background:var(--m-grove)"></i>Grove cable</span>
+        <span>grid = 10 mm</span>
+      </div>
+    </div>
+    <aside class="detail">
+      <div class="eyebrow" id="d-id">Concept A</div>
+      <h2 id="d-name">…</h2>
+      <p class="tag" id="d-tag"></p>
+      <div class="controls">
+        <div class="ctl"><label for="tilt"><span id="tilt-lbl">Tilt</span><output id="tilt-out" for="tilt"></output></label><input type="range" id="tilt"></div>
+        <div class="ctl" id="pan-row"><label for="pan"><span>Pan</span><output id="pan-out" for="pan"></output></label><input type="range" id="pan" min="-180" max="180" step="5"></div>
+        <div class="checks">
+          <label for="xray"><input type="checkbox" id="xray">See through printed parts</label>
+          <label for="beam"><input type="checkbox" id="beam" checked>Show IR aim</label>
+          <label for="desk" id="desk-row" hidden><input type="checkbox" id="desk" checked>Lying on a desk (uncheck for wall)</label>
+        </div>
+      </div>
+      <dl class="facts" id="d-facts"></dl>
+      <div class="pc">
+        <div><h3>Good</h3><ul id="d-pros"></ul></div>
+        <div><h3>Watch out</h3><ul id="d-cons"></ul></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="picker" aria-label="Shortlist">
+    <div class="picker-head">
+      <h2>Shortlist</h2>
+      <p>A and G: all printed PLA, a tooth-lock hinge that holds its angle, and the Grove cable hidden inside. Tick “See through printed parts” to see the cable's path.</p>
+    </div>
+    <div class="grid short" id="grid-short"></div>
+  </section>
+  <section class="box" aria-label="Joints and the hidden cable">
+    <h2>The tooth-lock hinge</h2>
+    <p class="src">One hinge design serves both A and G. It holds the angle you set, and the hidden cable passes through it safely.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Joint</th><th>Travel</th><th>Holds by</th><th>What the cable does</th><th>Free length</th></tr></thead>
+      <tbody>
+        <tr><td>A · lid hinge</td><td class="n">0–75°, 15° steps</td><td>24 interlocking teeth, clamped by the knob</td><td>Twists along the hinge axis. It does not bend at the joint. Laid in at 45°, so it twists at most ±45°.</td><td class="n">8.6 mm</td></tr>
+        <tr><td>G · arm hinge</td><td class="n">0–90°, 15° steps</td><td>The same teeth and knob</td><td>Twists along the hinge axis, the same as A</td><td class="n">≈ 15 mm</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="rules">
+      <li><b>Holding the angle.</b> Two printed washers with 24 interlocking teeth (Ø16 mm, 0.8 mm tall, 15° apart) sit at one end of the hinge, pressed together by a printed M8 thumb knob. The teeth hold the angle by their shape, not by friction. The IR's weight, the cable's twist and PLA's slow creep under load can't move it. To re-aim, loosen the knob one full turn so the teeth clear each other, set the angle and tighten.</li>
+      <li><b>Why 15° steps.</b> The IR beam spreads about ±17°, so even halfway between steps the fan stays inside the beam. Finer teeth would be too small to print cleanly with a 0.4 mm nozzle and could skip. If you ever want any angle, swap in a smooth washer pair and it holds by friction from the knob instead.</li>
+      <li><b>Twist, don't bend.</b> The cable runs along the hinge axis, so moving the hinge twists it instead of bending it. On A the cable is laid in with the lid clicked at 45°, so across 0–75° it never twists more than 45° from rest. That's 5.2° per mm over its 8.6 mm free length, gentle for the Grove cable's four loose wires. Every fixed bend is a 3 mm radius, and every edge on the path is rounded (R1).</li>
+      <li><b>Clamp both sides of every joint.</b> Printed ribs grip the cable just before and after each joint. Only the free length moves, and nothing pulls on the plugs.</li>
+      <li><b>Hard stops.</b> Travel ends at a printed stop, so the joint can't be forced past what the cable allows.</li>
+      <li><b>Assembled around the cable.</b> A Grove plug (about 8.6 × 4.4 mm) won't fit through a 5 mm hinge bore. So every hollow path is printed as two halves: lay the cable in, close the halves, screw or snap them shut. No cutting or re-crimping.</li>
+      <li><b>Set and forget.</b> You'll aim it a few times, not move it daily, so wear is low. The rules above are the safety margin.</li>
+    </ul>
+  </section>
+
+  <section class="box" aria-label="Simulation">
+    <h2>Simulated: A, end to end</h2>
+    <p class="src">This is a solid model of all of A: base, bay cover, lid, hood cap and tooth-lock hinge, plus the ATOM, the Unit IR, both plugs and the Grove cable along its route. It was checked by <code>housing/sim_a.py</code>. <b>Run 1</b> uses the nominal sizes. <b>Run 2</b> is a harder worst case, with a thicker cable (Ø2.5) and an ATOM and Unit IR 0.15 mm bigger all round. Both runs pass all 20 checks.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Check</th><th>Result, both runs</th></tr></thead>
+      <tbody>
+        <tr><td>Tilt sweep 0–75° in 1° steps</td><td>No part touches another. Stops catch at −1° and 79°.</td></tr>
+        <tr><td>Gap at each lock position</td><td class="n">0.2 mm closed · 0.3 mm at 15–75°</td></tr>
+        <tr><td>Cable fits its channels</td><td>No pinch anywhere, at every lock position</td></tr>
+        <tr><td>Cable hidden</td><td>Inside the outline, and sight lines cast from the cable in 42 directions find no point visible from outside, at 0°, 30° and 75°</td></tr>
+        <tr><td>Cable bends and twist</td><td class="n">every bend 3.0 mm radius · twist ≤ 5.2° per mm</td></tr>
+        <tr><td>Cable length</td><td>The route uses 87 mm. About 100 mm of a 20 cm cable is spare: a doubled loop in the right channel, the rest in the bay.</td></tr>
+        <tr><td>Fitting order</td><td>ATOM with its Grove plug drops in (latches flex 0.5 mm, 0.65 mm worst case), then the bay cover, the USB-C plug, the Unit IR onto its pegs and the hood cap. Nothing clashes.</td></tr>
+        <tr><td>Held once fitted</td><td>The ATOM can't move up, forward, back or sideways. The Unit IR can't move at its plug end or sideways; its far end sits on the two pegs.</td></tr>
+        <tr><td>IR beam (±17° cone)</td><td>Nothing in the way at any lock position</td></tr>
+        <tr><td>Stays upright</td><td>Centre of mass at least 16.5 mm inside the footprint at every angle</td></tr>
+        <tr><td>Tooth lock</td><td class="n">load 4 mN·m · holds 236 mN·m with the knob barely snug (59×)</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Found and fixed along the way</h3>
+    <ul class="rules">
+      <li><b>The ATOM couldn't drop in.</b> The hinge knuckles overhung the back of its pocket, so the pocket moved 2.5 mm forward.</li>
+      <li><b>The ATOM could slide forward</b> into the bay. Added printed stops either side of the plugs.</li>
+      <li><b>The hood cap hit the lid's own hinge knuckle,</b> and the knuckle filled the space the cable needs. The cavity is now cut through the knuckle, and the cap sits in a recess with a ledge under its edges.</li>
+      <li><b>The cable could be glimpsed</b> through the gap round the USB-C plug. The hole is now Ø10 with a collar inside.</li>
+      <li><b>Some cable bends were only 0.7 mm radius.</b> The route is redrawn as straight runs and 3 mm arcs, moved to the left channel, with the left knuckle widened and the IR 0.5 mm further forward.</li>
+      <li><b>Worst case:</b> the bay cover's lip would press on a slightly tall ATOM, so it now clears by 0.3 mm. A thick cable rubbed under the USB-C plug, so the route is 0.1 mm lower.</li>
+    </ul>
+    <h3>What it can't tell you</h3>
+    <ul class="rules">
+      <li>The plug and cable sizes are estimates from your photos. The cable is modelled as a round Ø2 stand-in for the flat 4-wire cable, which stands on edge in its 2.6 × 7 mm channels.</li>
+      <li>The latches, the cover snap and the peg grip are checked for fit only, not for how strongly they hold. The holding numbers use estimated knob torque and PLA friction. The test print confirms these: the ATOM clicks in, the cover snaps on, the IR grips its pegs, and the knob holds at each step.</li>
+      <li>G is set aside. Its hinge passed its own sweep earlier (0–90°, no collisions), but it hasn't had this full check.</li>
+    </ul>
+  </section>
+
+  <section class="picker" aria-label="Other concepts">
+    <div class="picker-head">
+      <h3>Other concepts</h3>
+      <p>Set aside. B also hides its cable. The others run it outside, and some use metal parts or magnets.</p>
+    </div>
+    <div class="grid other" id="grid-other"></div>
+  </section>
+
+  <section class="specs">
+    <div class="box">
+      <h2>Measurements used</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Part</th><th>Size</th><th>Details that shape the housing</th></tr></thead>
+        <tbody>
+          <tr><td>ATOM Lite</td><td class="n">24 × 24 × 9.5 mm</td><td>USB-C and the Grove socket are on the <b>same edge</b>: USB-C on the upper half, Grove just below it, so both cables leave the same side. Button covers the top face. The back is flat, with the pin header holes and an M2 screw hole in the centre.</td></tr>
+          <tr><td>Unit IR</td><td class="n">24 × 32 × 8 mm</td><td>R4 corners. Two Ø5 windows 10 mm apart, 8 mm from the far end: the clear one is the IR LED and the black dome is the receiver. The IR leaves the flat face. Two Ø5 LEGO holes 16 mm apart, 12 mm from the Grove end. The Grove plug goes in from the short end.</td></tr>
+          <tr><td>Pockets</td><td class="n">24.6 × 24.6 / 24.6 × 32.6</td><td>0.3 mm clearance each side for a snug push fit.</td></tr>
+          <tr><td>USB-C plug <em>(est.)</em></td><td class="n">Ø9 × 20 mm + 20 mm boot</td><td>Round, stiff for about 20 mm, then a tapered boot. Shortlist: it leaves through a Ø11 hole in the back wall.</td></tr>
+          <tr><td>Grove cable <em>(est.)</em></td><td class="n">≈ 200 mm</td><td>Each plug sticks out about 3 mm from its socket. The viewer shows how much of the cable each design's hidden route uses.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">From M5Stack's product pages and size drawings: <a href="https://docs.m5stack.com/en/core/ATOM%20Lite" target="_blank" rel="noopener">ATOM Lite</a>, <a href="https://docs.m5stack.com/en/unit/ir" target="_blank" rel="noopener">Unit IR</a>. Connector side and window roles checked against photos of your own units. Rows marked “est.” are estimated from those photos. The first print will include a small test-fit piece to confirm them.</p>
+    </div>
+    <div class="box">
+      <h2>Rules every design follows</h2>
+      <ul class="rules">
+        <li>The IR comes out of the Unit's flat face, so aiming means pointing that face at the fan's receiver, usually in the light housing.</li>
+        <li>Nothing covers the two Ø5 windows.</li>
+        <li>The Unit IR is held by two printed PLA pins through its LEGO holes. No glue, and it lifts out.</li>
+        <li>Shortlist: both ATOM plugs sit in a covered bay. Only the USB-C cable leaves the housing. The Grove cable stays inside, running through the hinge into a hood over the IR plug.</li>
+        <li>Shortlist hinges have no metal. The cable side of the axis turns in a printed bearing, and the other side is the tooth-lock with its printed knob.</li>
+        <li>Spare cable: the routes use about 65 mm (A) and 150 mm (G) of an estimated 200 mm cable. G leaves about 50 mm to tuck into the bay. A would leave about 135 mm, so a 10 cm Grove cable suits A better.</li>
+        <li>The USB-C cable pulls against the base, not the moving part.</li>
+        <li><b>Material: PLA only, printed on your Bambu A1</b> with a 0.4 mm nozzle. Use 0.2 mm layers, or 0.12 mm for the toothed washers and the knob thread. Use 3 walls and 20% gyroid infill. No supports: every part prints flat on a split face. Moving and threaded parts get 0.3 mm clearance. Keep it out of direct sun and away from lamps, because PLA softens at around 55–60 °C.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="next">Next step: printable files for A and G (OpenSCAD source plus STL, ready for Bambu Studio). They start with a small test print: the ATOM pocket, the USB-C hole and one tooth-lock hinge, to check fit and holding before the full housing.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const T=window.THREE, D2R=Math.PI/180, $=s=>document.querySelector(s);
+if(!T){$('#viewer').innerHTML='<p class="err">The 3D viewer could not load. Check your connection and reload.</p>';return;}
+
+/* ---------- materials ---------- */
+const M={
+  pla:new T.MeshStandardMaterial({color:0x2f8f86,roughness:.62}),
+  plaD:new T.MeshStandardMaterial({color:0x2f8f86,roughness:.62,side:T.DoubleSide}),
+  pla2:new T.MeshStandardMaterial({color:0x4fb5aa,roughness:.55}),   // separate printed parts (toothed washers)
+  edge:new T.LineBasicMaterial({color:0x0c3a35,transparent:true,opacity:.5}),
+  atom:new T.MeshStandardMaterial({color:0x9a9ea4,roughness:.5}),
+  atomTop:new T.MeshStandardMaterial({color:0xf2f2f0,roughness:.4}),
+  ir:new T.MeshStandardMaterial({color:0xe6e0d2,roughness:.55}),
+  lens:new T.MeshStandardMaterial({color:0xcfd6e0,roughness:.1,metalness:.1}),
+  hole:new T.MeshStandardMaterial({color:0x0c0e11,roughness:.9}),
+  port:new T.MeshStandardMaterial({color:0xf3f3f3,roughness:.5}),
+  plug:new T.MeshStandardMaterial({color:0x4d525a,roughness:.6}),
+  cable:new T.MeshStandardMaterial({color:0x1b1d21,roughness:.7}),
+  groveShow:new T.MeshStandardMaterial({color:0xd4a72c,roughness:.6}),
+  groveHide:new T.MeshStandardMaterial({color:0xd4a72c,roughness:.6,visible:false}),
+  metal:new T.MeshStandardMaterial({color:0xb5b9bf,roughness:.35,metalness:.25}),
+  wood:new T.MeshStandardMaterial({color:0xc6a57b,roughness:.85}),
+  wall:new T.MeshStandardMaterial({color:0xe2e0dc,roughness:.95}),
+  beam:new T.MeshBasicMaterial({color:0xff3b2f,transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide}),
+};
+
+/* ---------- geometry helpers (mm, Y up) ---------- */
+function rrPath(P,w,d,r,cx=0,cz=0){r=Math.min(r,w/2-.01,d/2-.01);const x0=cx-w/2,x1=cx+w/2,y0=-cz-d/2,y1=-cz+d/2;
+  P.moveTo(x0+r,y0);P.lineTo(x1-r,y0);P.quadraticCurveTo(x1,y0,x1,y0+r);P.lineTo(x1,y1-r);P.quadraticCurveTo(x1,y1,x1-r,y1);
+  P.lineTo(x0+r,y1);P.quadraticCurveTo(x0,y1,x0,y1-r);P.lineTo(x0,y0+r);P.quadraticCurveTo(x0,y0,x0+r,y0);return P;}
+function extrudeY(shape,h){const g=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:10});g.rotateX(-Math.PI/2);return g;}
+function holesInto(s,holes){holes.forEach(H=>s.holes.push(rrPath(new T.Path(),H.w,H.d,H.r??1.5,H.x||0,H.z||0)));return s;}
+function slab(w,d,h,r,holes=[]){return extrudeY(holesInto(rrPath(new T.Shape(),w,d,r),holes),h);}
+function disc(r,h,holes=[]){const s=new T.Shape();s.absarc(0,0,r,0,Math.PI*2,false);return extrudeY(holesInto(s,holes),h);}
+function cyl(r,h,seg=32){const g=new T.CylinderGeometry(r,r,h,seg);g.translate(0,h/2,0);return g;}
+function cylX(r,len){const g=new T.CylinderGeometry(r,r,len,24);g.rotateZ(Math.PI/2);return g;}
+function box(w,h,d){const g=new T.BoxGeometry(w,h,d);g.translate(0,h/2,0);return g;}
+function hemi(r){return new T.SphereGeometry(r,40,16,0,Math.PI*2,Math.PI/2,Math.PI/2);}
+function mesh(g,m,parent,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;
+  if(m===M.pla||m===M.plaD||m===M.pla2)o.add(new T.LineSegments(new T.EdgesGeometry(g,30),M.edge));if(parent)parent.add(o);return o;}
+function anchor(parent,x,y,z,dx,dy,dz){const a=new T.Object3D();a.position.set(x,y,z);a.userData.dir=new T.Vector3(dx,dy,dz);parent.add(a);return a;}
+function wedge(L,t,w){ // triangle under a pod tilted t about its front-bottom edge; apex at origin, rising toward -Z
+  const s=new T.Shape([new T.Vector2(0,0),new T.Vector2(-L*Math.cos(t),0),new T.Vector2(-L*Math.cos(t),L*Math.sin(t))]);
+  const g=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.rotateY(-Math.PI/2);g.translate(w/2,0,0);return mesh(g,M.pla,null);}
+function swap(holder,old,neu,x,y,z){if(old){holder.remove(old);old.traverse(o=>o.geometry&&o.geometry.dispose());}if(neu){neu.position.set(x,y,z);holder.add(neu);}return neu;}
+
+/* ---------- the two devices ---------- */
+function atomLite(cableLen=40){const g=new T.Group();
+  mesh(slab(24,24,9.5,3),M.atom,g);
+  mesh(slab(17,17,.5,2.5),M.atomTop,g,0,9.5,0);
+  // USB-C and Grove share ONE edge (confirmed by photos): USB-C upper half, Grove socket below it.
+  // Plug sizes estimated from the user's photos: round USB-C plug ~Ø9, ~20 mm rigid, then a ~20 mm boot;
+  // the Grove plug sits in a recess in the back and sticks out ~3 mm.
+  mesh(box(9,3.2,.6),M.hole,g,0,5.6,-12.05);        // USB-C receptacle
+  mesh(box(8,3.6,.6),M.hole,g,0,.2,-12.05);         // Grove socket opening
+  const pg=new T.CylinderGeometry(4.5,4.5,20,24);pg.rotateX(Math.PI/2);mesh(pg,M.plug,g,0,7.2,-22);
+  const bg=new T.CylinderGeometry(2.4,4,20,20);bg.rotateX(-Math.PI/2);mesh(bg,M.plug,g,0,7.2,-42).userData.noBox=true;
+  mesh(box(8.6,3.4,3),M.port,g,0,.2,-13.5);          // Grove plug
+  if(cableLen){const c=new T.CylinderGeometry(1.9,1.9,cableLen,16);c.rotateX(Math.PI/2);mesh(c,M.cable,g,0,7.2,-52-cableLen/2).userData.noBox=true;}
+  g.userData.grove=anchor(g,0,1.9,-15,0,0,-1);return g;}
+function unitIR(){const g=new T.Group();
+  mesh(slab(24,32,8,4),M.ir,g);
+  mesh(cyl(2.5,.4),M.lens,g,-5,8,-8);                // clear window = IR LED
+  mesh(cyl(2.5,.4),M.hole,g,5,8,-8);                 // black dome = receiver
+  [-8,8].forEach(x=>mesh(cyl(2.5,.3),M.hole,g,x,8,4));
+  mesh(box(10,5.2,.6),M.port,g,0,1.4,16.05);
+  const cone=new T.ConeGeometry(17,60,40,1,true);cone.rotateX(Math.PI);cone.translate(0,38.4,0);
+  const b=new T.Mesh(cone,M.beam);b.position.set(-5,0,-8);b.userData.beam=true;g.add(b);
+  g.userData.grove=anchor(g,0,4,16.4,0,0,1);return g;}
+
+/* ---------- shared printed parts ---------- */
+function pod(){const g=new T.Group();
+  mesh(slab(29,37,2,5),M.pla,g);
+  mesh(slab(29,37,6.5,5,[{w:24.6,d:32.6,r:4.2}]),M.pla,g,0,2,0);
+  mesh(box(12,6,3.6),M.hole,g,0,2.3,16.9);           // Grove cable notch
+  const ir=unitIR();ir.position.y=2;g.add(ir);return {g,ir};}
+function atomTray(cableLen){const g=new T.Group();
+  mesh(slab(30,30,9.5,4,[{w:24.6,d:24.6,r:3.2}]),M.pla,g,0,2,0);mesh(slab(30,30,2,4),M.pla,g);
+  const a=atomLite(cableLen);a.position.y=2;g.add(a);
+  mesh(box(14,10.6,3.6),M.hole,g,0,1,-13.65);        // cable notch (USB-C + Grove)
+  return {g,atom:a};}
+function longBase(len){const g=new T.Group(),zA=-len/2+15;
+  mesh(slab(34,len,9.5,6,[{w:24.6,d:24.6,r:3.2,z:zA}]),M.pla,g,0,2,0);mesh(slab(34,len,2,6),M.pla,g);
+  const a=atomLite();a.position.set(0,2,zA);g.add(a);
+  mesh(box(14,10.6,3.6),M.hole,g,0,1,-len/2+1.35);
+  return {g,atom:a};}
+/* Concealed-cable parts: a covered bay behind the ATOM's connector edge, and an IR pod with a hood over its Grove plug. */
+/* All-PLA tooth-lock hinge (A and G). Along the axis, left to right: outer knuckle (cable enters here and
+   runs along the axis), centre knuckle on the moving part, a pair of printed washers with 24 interlocking
+   teeth (15° steps), outer knuckle, printed M8 thumb knob. Tightening the knob presses the teeth together,
+   so the angle is held by shape, not friction. Ø16 knuckles; left knuckle x -17..-9, as simulated in sim_a.py. */
+function toothHinge(fixed,moving,y,z){
+  mesh(cylX(8,8),M.pla,fixed,-13,y,z);mesh(cylX(8,6.5),M.pla,fixed,10.75,y,z);
+  mesh(cylX(8,15.5),M.pla,moving,-.95,0,0);                           // centre knuckle (x -8.7..6.8), lug stop on its left face
+  const w=mesh(cylX(8.3,1),M.pla2,fixed,7,y,z);                       // toothed washer pair
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;mesh(new T.BoxGeometry(1,1,1.2),M.pla2,w,0,Math.cos(a)*8.4,Math.sin(a)*8.4).rotation.x=a;}
+  const k=new T.Group();k.position.set(16.5,y,z);fixed.add(k);mesh(cylX(6.5,5),M.pla,k);  // thumb knob
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;mesh(new T.BoxGeometry(5,1.4,1.4),M.pla,k,0,Math.cos(a)*6.6,Math.sin(a)*6.6).rotation.x=a;}
+  mesh(cylX(8,1),M.pla,fixed,-17.5,y,z);}                              // end cap
+function bayBase(w,len,cableLen=40){const g=new T.Group(),zA=len/2-15;
+  mesh(slab(w,len,13.5,4,[{w:24.6,d:len-5.4,r:3}]),M.pla,g,0,2,0);mesh(slab(w,len,2,4),M.pla,g);
+  mesh(slab(24.8,len-30,4,1),M.pla,g,0,11.5,-12.3);      // bay cover over both plugs, down to the ATOM's top (no slot)
+  const a=atomLite(cableLen);a.position.set(0,2,zA);g.add(a);
+  mesh(cyl(5.5,3.6),M.hole,g,0,9.2,-len/2-.4).rotation.x=Math.PI/2;   // Ø11 USB-C exit hole (power only)
+  return {g,atom:a};}
+/* A, version 2: the geometry simulated in housing/sim_a.py (run 1 nominal + run 2 worst case, all checks pass).
+   ATOM turned round: USB-C and Grove at the FRONT, opposite the hinge. Grove route: front bay -> left side
+   channel -> riser in the left-rear corner -> left hinge knuckle -> 8.6 mm along the axis -> lid knuckle ->
+   hood -> Unit IR plug. Right side channel (same size) holds the spare cable. */
+const A_F=[[0,3.4,13.6],[-.36,3.4,15.03],[-1.36,3.4,16.11],[-2.75,3.4,16.59],[-4.26,3.4,16.6],[-7.3,3.4,16.6],[-10.34,3.4,16.6],[-11.85,3.4,16.59],[-13.24,3.4,16.11],[-14.24,3.4,15.03],[-14.6,3.4,13.6],[-14.6,3.4,9.11],[-14.6,3.4,3.12],[-14.6,3.4,-2.87],[-14.6,3.4,-8.86],[-14.6,3.4,-14.85],[-14.6,3.4,-16.35],[-14.6,3.65,-17.81],[-14.6,4.56,-18.97],[-14.6,5.91,-19.56],[-14.6,7.42,-19.6],[-14.6,10.48,-19.6],[-14.6,11.96,-19.64],[-14.6,13.28,-20.13],[-14.6,14.59,-20.79],[-14.6,15.89,-21.44],[-14.44,17.2,-22.1],[-13.63,18.3,-22.65],[-12.34,18.93,-22.96],[-10.83,19.01,-23],[-8,19,-23]];
+const A_M=[[-6.5,19,-23],[-5,19,-23],[-3.5,19,-23],[-2.75,19,-22.99],[-2.03,19,-22.84],[-1.36,19,-22.51],[-.79,19,-22.03],[-.36,19,-21.43],[-.09,19,-20.74],[0,19,-20],[0,19.09,-19.27],[0,19.36,-18.58],[0,19.79,-17.98],[0,20.35,-17.5],[0,20.91,-17.02],[0,21.34,-16.41],[0,21.61,-15.72],[0,21.7,-14.99]];
+function baseA(){const g=new T.Group();
+  mesh(slab(35,46,13.5,4,[{w:24.6,d:35.1,r:3,z:2.75}]),M.pla,g,0,2,0);mesh(slab(35,46,2,4),M.pla,g);   // pocket + front bay
+  [8.9,-8.9].forEach(x=>mesh(box(6.8,4,1),M.pla,g,x,2,10.3));                       // front stops either side of the plugs
+  [11.9,-11.9].forEach(x=>mesh(box(.8,1,8),M.pla2,g,x,11.8,-2.5));                 // snap latches over the ATOM's sides
+  mesh(slab(24.4,10.3,3.7,1),M.pla2,g,0,11.8,15.05);                                // snap-on bay cover (lip over the ATOM's front edge)
+  mesh(cyl(5,.6),M.hole,g,0,9.2,22.7).rotation.x=Math.PI/2;                         // Ø10 USB-C hole (collar inside)
+  const a=atomLite(40);a.rotation.y=Math.PI;a.position.set(0,2,-2.5);g.add(a);       // turned round: plugs face the front
+  return {g,atom:a};}
+function lidA(){const g=new T.Group(),fl=17.7;                                       // built in world coordinates at 0°
+  mesh(slab(35,37.6,2,4),M.pla,g,0,15.7,4.2);                                        // lid floor (front of the hinge notch)
+  mesh(slab(35,37.6,8,4,[{w:24.6,d:32.6,r:4,z:.8},{w:11,d:3.4,r:.5,z:-17.1}]),M.pla,g,0,fl,4.2); // IR pocket + start of hood cavity
+  [11.825,-11.825].forEach(x=>mesh(box(11.35,1.7,3.3),M.pla,g,x,25.7,-12.95));      // hood sides over the IR's plug end
+  mesh(box(17.4,2,8.4),M.pla,g,0,15.7,-18.8);                                        // hinge end: narrow (notched round the fixed knuckles)
+  [7.4,-7.4].forEach(x=>mesh(box(2.6,9.7,8.4),M.pla,g,x,17.7,-18.8));
+  mesh(box(12.3,9.7,2),M.pla,g,0,17.7,-22);
+  mesh(box(12,1.2,10.5),M.pla2,g,0,26.2,-15.75);                                    // hood cap (snaps into its rebate)
+  const ir=unitIR();ir.rotation.y=Math.PI;ir.position.set(0,fl,5);g.add(ir);
+  return {g,ir};}
+function podH(floor){const g=new T.Group();
+  mesh(slab(29,46,floor,5),M.pla,g,0,0,4.5);
+  mesh(slab(29,46,6.5,5,[{w:24.6,d:41.6,r:4}]),M.pla,g,0,floor,4.5);
+  mesh(slab(29,12,3.2,4),M.pla,g,0,floor+6.5,21.5);       // hood over the Grove plug, lipped over the IR's end
+  const ir=unitIR();ir.position.y=floor;g.add(ir);return {g,ir};}
+
+/* ---------- the ten concepts ---------- */
+const designs=[
+{id:'a',short:true,conceal:true,name:'Flip-Lid Stack',card:'IR lid on a tooth-lock hinge; USB-C out the front.',
+ tag:'The Unit IR rides in a lid hinged at the back. The USB-C cable leaves from the front, away from the hinge. Closed, the IR aims straight up. Loosen the knob, lift the front to lean it back toward the hinge, then tighten.',
+ facts:{Cable:'Hidden. From the ATOM\'s plug in the front bay, along a channel inside the left wall to the back, up the left-rear corner into the hinge, 8.6 mm along the hinge axis, then into a hood over the IR\'s plug. The right wall has the same channel, which holds the spare cable.',Adjust:'Tilt 0–75°, locked every 15° by the tooth-lock hinge. Loosen the knob one full turn, set the angle, tighten. Turn the whole box to aim sideways.',Fitting:'The ATOM drops into its pocket and snaps under two side latches. Stops at the front, and the bay cover\'s lip, hold it. The Unit IR presses onto two printed pegs through its LEGO holes, and the hood cap laps over its plug end. The USB-C plug goes in last, through a Ø10 hole with a collar.',Hardware:'None. Everything is printed PLA.',Parts:'7 printed (base, bay cover, lid, hood cap, 2 toothed washers, knob)',Print:'Bambu A1, PLA, no supports. Washers and knob thread at 0.12 mm layers.'},
+ pros:['USB-C cable leaves the front, well away from the hinge','Only the USB cable shows, at every angle','Teeth hold the angle, so it can\'t sag','Symmetric, even outside (35 × 46 mm)'],
+ cons:['Lid covers the ATOM button and LED','Leans one way only, in 15° steps','Lay the cable in with the lid clicked at 45°'],
+ tilt:{min:0,max:75,step:15,def:30},pan:null,
+ build(){const R=new T.Group(),b=baseA();R.add(b.g);
+  const h=new T.Group();h.position.set(0,19,-23);R.add(h);toothHinge(R,h,19,-23);
+  const L=new T.Group();L.position.set(0,-19,23);h.add(L);           // lid parts placed in world coordinates at 0°
+  const p=lidA();L.add(p.g);
+  const via=[...A_F.map(q=>anchor(R,...q)),...A_M.map(q=>anchor(L,...q))];
+  return {root:R,atom:b.atom,ir:p.ir,via,hidden:true,direct:true,update(a){h.rotation.x=-a;}};}},
+
+{id:'b',conceal:true,name:'Ball Turret',card:'Hollow ball joint; cable runs through it.',
+ tag:'A ball joint under the IR pod lets you aim it in any direction with one hand. The ATOM stays uncovered at the front.',
+ facts:{Cable:'Hidden. From the bay, up the hollow tower, through a flared bore in the Ø20 ball and the stem, then along a channel under the IR. Tilting bends it gently through the flared bore, and panning twists it along the tower.',Adjust:'Tilt ±60°, pan ±120° (stops keep the twist gentle)',Hardware:'None, or 1 × M3 clamp screw to lock the socket',Parts:'3 (base, socket ring, pod with ball)',Print:'Medium. The ball, stem and tower print as halves that close around the cable.'},
+ pros:['Free aim with one hand','ATOM button and LED stay reachable','Only the USB cable shows'],
+ cons:['Snap-fit grip loosens over time (the clamp screw fixes it)','Tallest of the shortlist'],
+ tilt:{min:-60,max:60,step:1,def:30},pan:{def:0,min:-120,max:120},
+ build(){const R=new T.Group(),b=bayBase(34,56);R.add(b.g);
+  mesh(cyl(11.5,6),M.pla,R,0,15.5,-12.3);mesh(cyl(11,4.5),M.pla,R,0,21.5,-12.3);
+  const pn=new T.Group();pn.position.set(0,30,-12.3);R.add(pn);const tl=new T.Group();pn.add(tl);
+  mesh(new T.SphereGeometry(10,32,16),M.pla,tl);mesh(cyl(4.5,6),M.pla,tl,0,9.5,0);
+  const p=podH(4.5);p.g.position.set(0,15.5,-4.5);tl.add(p.g);
+  const via=[anchor(R,0,5,-12.3),anchor(R,0,20,-12.3),anchor(tl,0,0,0),anchor(tl,0,14,0),anchor(p.g,0,2.2,4.5),anchor(p.g,0,2.2,23)];
+  return {root:R,atom:b.atom,ir:p.ir,via,hidden:true,update(a,q){pn.rotation.y=q;tl.rotation.x=a;}};}},
+
+{id:'c',name:'Gimbal Yoke',card:'Turntable and U-yoke, like a stage light.',
+ tag:'A turntable carries a U-shaped yoke and the IR pod pivots between its arms. Each axis locks with its own thumb knob.',
+ facts:{Adjust:'Tilt ±90°, pan 360°, each locked separately',Hardware:'2 × M3 bolts (yoke axle, turntable), printed knobs',Parts:'5',Print:'Medium, no supports'},
+ pros:['Each axis stays exactly where you set it','Easy to fine-tune one axis at a time'],
+ cons:['Tallest and most parts','Grove cable needs slack for the turntable'],
+ tilt:{min:-90,max:90,step:1,def:40},pan:{def:-20},
+ build(){const R=new T.Group(),b=longBase(64);R.add(b.g);
+  const pn=new T.Group();pn.position.set(0,11.5,14);R.add(pn);
+  mesh(cyl(14,3),M.pla,pn);mesh(box(40,3,12),M.pla,pn,0,3,0);[-18,18].forEach(x=>mesh(box(4,30,12),M.pla,pn,x,3,0));
+  [-21.5,21.5].forEach(x=>mesh(cylX(5,3),M.pla,pn,x,27,0));mesh(cylX(1.5,38),M.metal,pn,0,27,0);
+  const tl=new T.Group();tl.position.y=27;pn.add(tl);const p=pod();p.g.position.y=-4.25;tl.add(p.g);
+  return {root:R,atom:b.atom,ir:p.ir,update(a,q){pn.rotation.y=q;tl.rotation.x=a;}};}},
+
+{id:'d',name:'Click Hinge',card:'Toothed hinge that clicks in 15° steps.',
+ tag:'A toothed hinge clicks into place every 15°, so you can always return to a known angle.',
+ facts:{Adjust:'Tilt 0–90° in 15° steps',Hardware:'1 × M3 × 40 bolt and a small spring (or a printed flex arm)',Parts:'3 (base, pod, pawl)',Print:'Medium. Teeth need 0.16 mm layers.'},
+ pros:['Repeatable angles you can write down','Holds firmly against cable pull'],
+ cons:['Only 15° steps','Leans one way only'],
+ tilt:{min:0,max:90,step:15,def:45},pan:null,
+ build(){const R=new T.Group(),b=longBase(70);R.add(b.g);
+  [-14.5,14.5].forEach(x=>mesh(box(5,9,10),M.pla,R,x,11.5,30));mesh(cylX(1.5,36),M.metal,R,0,15,30);
+  const h=new T.Group();h.position.set(0,15,30);R.add(h);
+  mesh(cylX(5,22),M.pla,h);for(let i=0;i<24;i++){const a=i/24*Math.PI*2;mesh(new T.BoxGeometry(22,1.6,1.6),M.pla,h,0,Math.cos(a)*5.2,Math.sin(a)*5.2).rotation.x=a;}
+  const p=pod();p.g.position.set(0,-3.5,-18.5);h.add(p.g);
+  return {root:R,atom:b.atom,ir:p.ir,update(a){h.rotation.x=a;}};}},
+
+{id:'e',name:'Wedge Set',card:'Swap printed wedges for 0–60°.',
+ tag:'No moving parts. The IR pod pins onto a printed wedge through its LEGO holes. Print one wedge per angle and swap.',
+ facts:{Adjust:'Wedges for 0, 15, 30, 45 and 60°',Hardware:'2 LEGO Technic pins (or printed pins)',Parts:'Base, pod, 4 wedges',Print:'Easiest, under an hour'},
+ pros:['Nothing to loosen or wear','Fastest to print and test on the real fan'],
+ cons:['Angle in fixed steps','Turn the whole box to aim sideways'],
+ tilt:{min:0,max:60,step:15,def:30,label:'Wedge'},pan:null,
+ build(){const R=new T.Group(),b=longBase(70);R.add(b.g);
+  const pv=new T.Group();pv.position.set(0,11.5,33);R.add(pv);const p=pod();p.g.position.set(0,0,-18.5);pv.add(p.g);let w=null;
+  return {root:R,atom:b.atom,ir:p.ir,update(a){pv.rotation.x=a;w=swap(R,w,a>.01?wedge(37,a,26):null,0,11.5,33);}};}},
+
+{id:'f',name:'Gooseneck',card:'Bendable chain of ball links.',
+ tag:'A chain of ball links lifts the IR pod clear of whatever is around it. Bend it to any curve and it stays.',
+ facts:{Adjust:'Bend 0–100° anywhere along the neck, pan 360°',Hardware:'None, or ¼-inch modular coolant hose instead of printed links',Parts:'Base, 7 links, pod',Print:'Medium. Print-in-place links need tuning.'},
+ pros:['Raises the IR above clutter and closer to the fan','Any shape, any direction'],
+ cons:['Printed links can sag over months','Needs a longer Grove cable along the neck'],
+ tilt:{min:0,max:100,step:1,def:55,label:'Bend'},pan:{def:0},
+ build(){const R=new T.Group(),b=longBase(64);R.add(b.g);mesh(cyl(7,4),M.pla,R,0,11.5,14);
+  const pn=new T.Group();pn.position.set(0,15.5,14);R.add(pn);const links=[];let par=pn;
+  for(let i=0;i<7;i++){const l=new T.Group();l.position.y=i?8:0;par.add(l);mesh(new T.SphereGeometry(4.3,20,12),M.pla,l);mesh(cyl(2.7,8),M.pla,l);links.push(l);par=l;}
+  mesh(cyl(6,2),M.pla,par,0,7,0);const p=pod();p.g.position.y=9;par.add(p.g);
+  return {root:R,atom:b.atom,ir:p.ir,update(a,q){pn.rotation.y=q;links.forEach(l=>l.rotation.x=a/7);}};}},
+
+{id:'g',short:true,conceal:true,mounts:true,name:'Flat Plate',card:'Flat plate: lay it on a desk or hang it on a wall.',
+ tag:'A flat plate holds the ATOM, with the IR on an arm and a tooth-lock hinge. Lay the plate on its back on a desk, or hang it on a wall. It is the same part either way, with nothing extra.',
+ facts:{Cable:'Hidden. From the bay under the ATOM, up a channel inside the plate and through the arm, then about 15 mm along the hinge axis into the hood over the IR plug. Swinging the IR twists the cable along the axis instead of bending it.',Mount:'Desk: lay it on its flat back. The USB cable leaves from the plate\'s end and drops to the desk. Wall: hang the same part on two screws through keyhole slots in the back.',Adjust:'0–90°, locked every 15° by the same tooth-lock hinge as A. On a desk that is the lean from straight up; on a wall, the angle above horizontal.',Hardware:'Desk: none, all printed PLA. Wall: 2 wall screws, the only non-printed parts.',Parts:'9 printed (plate ×2, ATOM cover, arm ×2, pod, 2 toothed washers, knob)',Print:'Bambu A1, PLA, no supports. The plate and arm print as halves that close around the cable.'},
+ pros:['One part for desk or wall, nothing extra','Low and stable lying on a desk','Teeth hold the angle, so it can\'t sag'],
+ cons:['Bigger footprint than A (about 45 × 90 mm)','The USB plug sticks out about 15 mm past the plate\'s end'],
+ tilt:{min:0,max:90,step:15,def:30},pan:null,
+ build(opt={}){const root=new T.Group(),R=new T.Group(),desk=!!opt.desk;root.add(R);
+  // Desk = the same part turned onto its flat back: rotate everything so the wall side faces down.
+  if(desk)R.rotation.x=-Math.PI/2;
+  if(!desk){const wall=mesh(new T.PlaneGeometry(160,125),M.wall,R,0,57,-.05);wall.userData.noBox=true;wall.castShadow=false;
+    [3,87].forEach(y=>{mesh(cyl(3,1.2),M.metal,R,0,y,6).rotation.x=Math.PI/2;});}
+  const pl=mesh(slab(44,90,6,6),M.pla,R,0,45,0);pl.rotation.x=Math.PI/2;
+  const o=new T.Group();o.position.set(0,30,6);o.rotation.z=Math.PI;R.add(o);const i=new T.Group();i.rotation.x=Math.PI/2;o.add(i);
+  const t=bayBase(30,46,desk?0:40);i.add(t.g);
+  if(desk){  // USB plug now points sideways out of the plate's end; the cable droops to the table
+    const cv=new T.CatmullRomCurve3([new T.Vector3(0,-14,15.2),new T.Vector3(0,-24,12),new T.Vector3(0,-34,5),new T.Vector3(0,-46,1.9),new T.Vector3(0,-90,1.9)]);
+    const cm=new T.Mesh(new T.TubeGeometry(cv,40,1.9,10,false),M.cable);cm.userData.noBox=true;R.add(cm);}
+  mesh(box(24,9,30),M.pla,R,0,70,21);
+  const pv=new T.Group();pv.position.set(0,74.5,38);R.add(pv);toothHinge(R,pv,74.5,38);
+  const p=podH(2);p.g.rotation.y=Math.PI;p.g.position.set(0,1,31.5);pv.add(p.g);
+  // Extra points keep the curve inside the 6 mm plate (it bulged out behind the plate before).
+  const via=[anchor(R,0,11,10),anchor(R,0,13,3.5),anchor(R,0,40,3),anchor(R,0,70,3),anchor(R,0,74.5,10),anchor(R,-7,74.5,24),anchor(R,-9,74.5,32),anchor(R,-9,74.5,38),anchor(R,-3,74.5,38),anchor(pv,4,1.5,2.5),anchor(p.g,0,3,24)];
+  // Same hinge maths in both mounts: wall = angle above horizontal, desk = lean away from straight up.
+  return {root,atom:t.atom,ir:p.ir,via,hidden:true,update(a){pv.rotation.x=Math.PI/2-a;}};}},
+
+{id:'h',name:'Swivel Cap Puck',card:'Round puck with a twist-to-aim cap.',
+ tag:'A round puck hides the ATOM. The cap twists to aim, and each printed cap has a fixed tilt (0, 15, 30 or 45°).',
+ facts:{Adjust:'Pan 360° by twisting, tilt by swapping the cap',Hardware:'None (bayonet twist lock)',Parts:'Puck plus one cap per angle',Print:'Easy'},
+ pros:['Tidy object on a shelf, cables hidden','Twist to aim, no tools'],
+ cons:['ATOM LED shows only through a light-pipe hole','Changing tilt means changing the cap'],
+ tilt:{min:0,max:45,step:15,def:30,label:'Cap tilt'},pan:{def:20},
+ build(){const R=new T.Group();
+  mesh(disc(23,9.5,[{w:24.6,d:24.6,r:3.2}]),M.pla,R,0,2,0);mesh(disc(23,2),M.pla,R);
+  const a=atomLite();a.position.y=2;R.add(a);mesh(box(14,10.6,11.4),M.hole,R,0,1,-17.6);
+  const pn=new T.Group();pn.position.y=11.5;R.add(pn);mesh(disc(23,4),M.pla,pn);mesh(cyl(1.5,.3),M.hole,pn,-15,4,-8);
+  const pv=new T.Group();pv.position.set(0,4,18.5);pn.add(pv);const p=pod();p.g.position.set(0,0,-18.5);pv.add(p.g);let w=null;
+  return {root:R,atom:a,ir:p.ir,update(t,q){pn.rotation.y=q;pv.rotation.x=t;w=swap(pn,w,t>.01?wedge(37,t,26):null,0,4,18.5);}};}},
+
+{id:'i',name:'Shelf Clamp',card:'Clamps onto a shelf or cabinet edge.',
+ tag:'Clamps onto a shelf, the top of a cabinet or a curtain pelmet with a thumb screw. The IR hangs over the front edge on a hinge.',
+ facts:{Adjust:'Tilt 0–75° forward and down',Hardware:'1 × M5 bolt with printed knob, 1 × M3 hinge bolt',Parts:'4',Print:'Medium. Print the C-clamp on its side for strength.'},
+ pros:['No drilling','Sits high and close to the fan'],
+ cons:['Fits boards 10–25 mm thick (set when printing)','The clamp is visible from below'],
+ tilt:{min:0,max:75,step:1,def:30},pan:null,
+ build(){const R=new T.Group();
+  const sh=mesh(box(150,18,90),M.wood,R,0,-18,-45);sh.userData.noBox=true;
+  mesh(slab(34,44,4,4),M.pla,R,0,0,-18);mesh(box(34,28,4),M.pla,R,0,-24,2);mesh(slab(34,22,4,4),M.pla,R,0,-28,-9);
+  mesh(cyl(2.5,12),M.metal,R,0,-30,-10);mesh(cyl(7,4,6),M.pla,R,0,-34,-10);
+  const t=atomTray();t.g.position.set(0,4,-22);R.add(t.g);
+  mesh(box(20,7,6),M.pla,R,0,4,7);mesh(cylX(3.5,22),M.pla,R,0,9,11);mesh(cylX(1.5,28),M.metal,R,0,9,11);
+  const pv=new T.Group();pv.position.set(0,9,11);R.add(pv);const p=pod();p.g.position.set(0,-3,19.5);pv.add(p.g);
+  return {root:R,atom:t.atom,ir:p.ir,update(a){pv.rotation.x=a;}};}},
+
+{id:'j',name:'Magnetic Cup',card:'Magnet dome sits in a cup at any angle.',
+ tag:'A dome under the IR pod holds a magnet and sits in a cup with a steel washer. It stays at any angle and lifts off to re-aim.',
+ facts:{Adjust:'Tilt ±55°, pan 360°',Hardware:'2–4 neodymium discs (6 × 3 mm) and an M6 steel washer',Parts:'3 (base, cup, pod with dome)',Print:'Easy. Glue the magnets in.'},
+ pros:['Smooth any-angle aim without tools','Nothing to wear out'],
+ cons:['Holds against light cable pull only','A knock can move it'],
+ tilt:{min:-55,max:55,step:1,def:35},pan:{def:0},
+ build(){const R=new T.Group(),b=longBase(64);R.add(b.g);
+  mesh(cyl(9,6),M.pla,R,0,11.5,14);mesh(hemi(12),M.plaD,R,0,27,14);mesh(cyl(3,2),M.metal,R,0,15.6,14);
+  const pn=new T.Group();pn.position.set(0,27,14);R.add(pn);const tl=new T.Group();pn.add(tl);
+  mesh(hemi(10.8),M.plaD,tl);mesh(cyl(3,2),M.metal,tl,0,-10.4,0);const p=pod();p.g.position.y=.5;tl.add(p.g);
+  return {root:R,atom:b.atom,ir:p.ir,update(a,q){pn.rotation.y=q;tl.rotation.x=a;}};}},
+];
+
+/* ---------- scene plumbing ---------- */
+function addLights(s,shadow){
+  s.add(new T.HemisphereLight(0xffffff,0x5a6270,.85));
+  const d=new T.DirectionalLight(0xffffff,.85);d.position.set(70,150,90);
+  if(shadow){d.castShadow=true;d.shadow.mapSize.set(2048,2048);const c=d.shadow.camera;c.left=c.bottom=-150;c.right=c.top=150;c.near=10;c.far=600;d.shadow.bias=-.0006;}
+  s.add(d);const f=new T.DirectionalLight(0xffffff,.35);f.position.set(-90,50,-70);s.add(f);}
+function catcher(){const m=new T.Mesh(new T.PlaneGeometry(800,800),new T.ShadowMaterial({opacity:.17}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;return m;}
+function bounds(root){root.updateMatrixWorld(true);const b=new T.Box3();
+  root.traverse(o=>{if(o.isMesh&&!o.userData.beam&&!o.userData.noBox){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));}});return b;}
+function aim(cam,b){const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()).length();
+  cam.position.copy(c).addScaledVector(new T.Vector3(1,.8,1.25).normalize(),s*1.85);cam.near=s/40;cam.far=s*30;cam.updateProjectionMatrix();cam.lookAt(c);return c;}
+function instantiate(d,opt){const inst=d.build(opt||{});inst.design=d;return inst;}
+function pose(inst,t,p){inst.update(t*D2R,p*D2R);
+  if(inst.cable){inst.root.remove(inst.cable);inst.cable.geometry.dispose();}
+  inst.root.updateMatrixWorld(true);
+  const A=inst.atom.userData.grove,B=inst.ir.userData.grove;
+  const a=A.getWorldPosition(new T.Vector3()),b=B.getWorldPosition(new T.Vector3());
+  const da=A.userData.dir.clone().transformDirection(A.matrixWorld),db=B.userData.dir.clone().transformDirection(B.matrixWorld);
+  const a1=a.clone().addScaledVector(da,8),b1=b.clone().addScaledVector(db,8);
+  // Grove leaves the ATOM beside the USB-C cable, then runs along a groove on the right side to the IR.
+  // Shortlisted designs pass their own hidden route (anchors that move with the joints).
+  const mid=inst.via?inst.via.map(o=>o.getWorldPosition(new T.Vector3())):[new T.Vector3(24,a1.y,a1.z),new T.Vector3(24,(a1.y+b1.y)/2,b1.z)];
+  const curve=new T.CatmullRomCurve3(inst.direct?mid:[a,a1,...mid,b1,b],false,'centripetal');inst.groveLen=curve.getLength();
+  inst.cable=new T.Mesh(new T.TubeGeometry(curve,90,1.15,8,false),inst.hidden?M.groveHide:M.groveShow);inst.cable.userData.noBox=true;inst.cable.castShadow=true;inst.root.add(inst.cable);}
+function dispose(inst){inst.root.traverse(o=>o.geometry&&o.geometry.dispose());}
+
+/* ---------- thumbnails ---------- */
+let tr;
+try{tr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){tr=null;}
+if(!tr){$('#viewer').innerHTML='<p class="err">This browser has WebGL turned off, so the 3D models can\'t be shown.</p>';}
+designs.forEach(d=>{
+  const btn=document.createElement('button');btn.className='card';btn.id='card-'+d.id;btn.setAttribute('aria-pressed','false');
+  const range=d.tilt.min<0?`±${d.tilt.max}°`:`${d.tilt.min}–${d.tilt.max}°`;
+  btn.innerHTML=`<div class="thumb"><img alt="${d.name} concept" width="480" height="360"><span class="letter">${d.id.toUpperCase()}</span></div>
+    <div class="txt"><span class="nm">${d.name}</span><span class="ln">${d.card}</span><span class="mt">${d.tilt.label||'Tilt'} ${range}${d.pan?(d.pan.max<180?` · pan ±${d.pan.max}°`:' · pan 360°'):''}${d.conceal?' · cable hidden':''}</span></div>`;
+  btn.addEventListener('click',()=>select(d.id,true));(d.short?$('#grid-short'):$('#grid-other')).appendChild(btn);d.btn=btn;});
+if(tr){
+  tr.setPixelRatio(1);tr.setSize(480,360);tr.shadowMap.enabled=true;
+  const ts=new T.Scene();addLights(ts,true);const tc=catcher();ts.add(tc);const cam=new T.PerspectiveCamera(32,4/3,1,4000);
+  designs.forEach(d=>{const inst=instantiate(d,{desk:true});ts.add(inst.root);pose(inst,d.tilt.def,d.pan?d.pan.def:0);
+    const b=bounds(inst.root);tc.position.y=b.min.y-.2;aim(cam,b);tr.render(ts,cam);
+    d.btn.querySelector('img').src=tr.domElement.toDataURL('image/png');ts.remove(inst.root);dispose(inst);});
+  tr.dispose();if(tr.forceContextLoss)tr.forceContextLoss();
+}
+
+/* ---------- main viewer ---------- */
+if(!tr)return;
+const cv=$('#cv'),vw=$('#viewer');
+const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;
+const scene=new T.Scene();addLights(scene,true);const shadow=catcher();scene.add(shadow);
+const cam=new T.PerspectiveCamera(32,4/3,1,4000);
+const controls=new T.OrbitControls(cam,cv);controls.enableDamping=false;controls.addEventListener('change',render);
+let gridH=null,groundY=0;
+function cssColor(v){return new T.Color(getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#999');}
+function makeGrid(){if(gridH){scene.remove(gridH);gridH.geometry.dispose();}gridH=new T.GridHelper(400,40,cssColor('--grid-a'),cssColor('--grid-b'));gridH.position.y=groundY-.1;scene.add(gridH);render();}
+function render(){renderer.render(scene,cam);}
+new ResizeObserver(()=>{const r=vw.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();render();}).observe(vw);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',makeGrid);
+new MutationObserver(makeGrid).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+const tiltIn=$('#tilt'),panIn=$('#pan'),tiltOut=$('#tilt-out'),panOut=$('#pan-out');
+let inst=null,st={t:0,p:0};
+function apply(){pose(inst,st.t,st.p);const L=$('#d-len');if(L)L.textContent=`about ${Math.round(inst.groveLen/5)*5} mm at this angle, of an estimated 200 mm cable`;tiltOut.textContent=st.t+'°';panOut.textContent=st.p+'°';render();}
+tiltIn.addEventListener('input',()=>{st.t=+tiltIn.value;apply();});
+panIn.addEventListener('input',()=>{st.p=+panIn.value;apply();});
+$('#xray').addEventListener('change',e=>{const x=e.target.checked;[M.pla,M.plaD,M.pla2].forEach(m=>{m.transparent=x;m.opacity=x?.28:1;m.depthWrite=!x;m.needsUpdate=true;});M.groveHide.visible=x;render();});
+$('#beam').addEventListener('change',e=>{M.beam.visible=e.target.checked;render();});
+
+$('#desk').addEventListener('change',()=>select(inst.design.id,false,true));
+function select(id,userPick,keep){const prevT=st.t;
+  const d=designs.find(x=>x.id===id)||designs[0];
+  if(inst){scene.remove(inst.root);dispose(inst);}
+  inst=instantiate(d,{desk:$('#desk').checked});scene.add(inst.root);
+  st={t:keep?prevT:d.tilt.def,p:d.pan?d.pan.def:0};$('#desk-row').hidden=!d.mounts;
+  Object.assign(tiltIn,{min:d.tilt.min,max:d.tilt.max,step:d.tilt.step,value:st.t});
+  $('#tilt-lbl').textContent=d.mounts?($('#desk').checked?'Lean from straight up':'Above horizontal'):(d.tilt.label||'Tilt');$('#pan-row').hidden=!d.pan;panIn.min=d.pan&&d.pan.min!=null?d.pan.min:-180;panIn.max=d.pan&&d.pan.max!=null?d.pan.max:180;panIn.value=st.p;
+  pose(inst,st.t,st.p);const b=bounds(inst.root);groundY=b.min.y;shadow.position.y=groundY-.05;
+  controls.target.copy(aim(cam,b));controls.update();makeGrid();
+  $('#d-id').textContent='Concept '+d.id.toUpperCase();$('#d-name').textContent=d.name;$('#d-tag').textContent=d.tag;
+  const f=Object.entries(d.facts);const s=b.getSize(new T.Vector3());
+  $('#d-facts').innerHTML=f.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+(d.conceal?'<dt>Grove used</dt><dd id="d-len"></dd>':'')+`<dt>Size</dt><dd>about ${Math.round(s.x/5)*5} × ${Math.round(s.z/5)*5} mm footprint, ${Math.round(s.y/5)*5} mm tall as shown</dd>`;
+  $('#d-pros').innerHTML=d.pros.map(x=>`<li>${x}</li>`).join('');$('#d-cons').innerHTML=d.cons.map(x=>`<li>${x}</li>`).join('');
+  apply();
+  designs.forEach(x=>x.btn.setAttribute('aria-pressed',String(x===d)));
+  if(userPick){try{history.replaceState(null,'','#'+d.id);}catch(e){}
+    if(vw.getBoundingClientRect().top<0)vw.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
+}
+function fromHash(){const h=(location.hash||'').slice(1).toLowerCase();return designs.some(d=>d.id===h)?h:'a';}
+window.addEventListener('hashchange',()=>select(fromHash(),false));
+select(fromHash(),false);
+})();
+</script>

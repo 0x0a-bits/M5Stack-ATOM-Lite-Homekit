@@ -1,0 +1,456 @@
+{
+ "run 1 (nominal)": {
+  "sweep": {
+   "pass": true,
+   "detail": "max overlap 0.0 mm3; stops catch at -1 and 79 deg"
+  },
+  "stops": {
+   "pass": true,
+   "detail": "-1 / 79 deg"
+  },
+  "lock": {
+   "pass": true,
+   "detail": "overlap at steps {0: 0.0, 15: 0.0, 30: -0.0, 45: 0.0, 60: 0.0, 75: -0.0} mm3; half a step off, the teeth would overlap {7: 51.1, 22: 51.1, 37: 51.1, 52: 51.1, 67: 51.1} mm3"
+  },
+  "clearance": {
+   "pass": true,
+   "detail": "{0: 0.2, 15: 0.29, 30: 0.29, 45: 0.29, 60: 0.29, 75: 0.2} mm"
+  },
+  "cable_fit": {
+   "pass": true,
+   "detail": "{0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+  },
+  "cable_out": {
+   "pass": true,
+   "detail": "{0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+  },
+  "cable_seen": {
+   "pass": true,
+   "detail": "0 deg: 0 visible []; 30 deg: 0 visible []; 75 deg: 0 visible []"
+  },
+  "bend": {
+   "pass": true,
+   "detail": "smallest radius 2.98 mm"
+  },
+  "twist": {
+   "pass": true,
+   "detail": "laid in at 45 deg: at most 45 deg over 8.1 mm = 5.6 deg/mm"
+  },
+  "ribbon_twist": {
+   "pass": true,
+   "detail": "at most 16.4 deg/mm (a 4-wire ribbon twists easily up to about 20)"
+  },
+  "length": {
+   "pass": true,
+   "detail": "route 107 mm; about 81 mm spare goes in the tray (tray floor 35 x 48 mm, 6.8 mm deep)"
+  },
+  "fit_atom": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_lid": {
+   "pass": true,
+   "detail": "overlap lowering 0.00, sliding 0.00 mm3"
+  },
+  "fit_lock": {
+   "pass": true,
+   "detail": "bolt overlap -0.000 mm3"
+  },
+  "thread": {
+   "pass": true,
+   "detail": "plug 10.0 x 10.5 x 5.5 mm; overlap by stage {'along the bore': 0.0, 'tilt head up': 0.0, 'lift out': 0.0} mm3"
+  },
+  "groove": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_side": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_tray": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_cover": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_usb": {
+   "pass": true,
+   "detail": "moulding 12.0 x 7.5 mm; overlap 0.00 mm3"
+  },
+  "fit_ir": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_hood": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "held_atom": {
+   "pass": true,
+   "detail": "{'up': True, 'fwd': True, 'back': True, 'side': True}"
+  },
+  "held_ir": {
+   "pass": true,
+   "detail": "{'up (plug end)': True, 'fwd': True, 'back': True, 'side': True}"
+  },
+  "beam": {
+   "pass": true,
+   "detail": "{0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+  },
+  "tip": {
+   "pass": true,
+   "detail": "COM margin {0: np.float64(17.8), 15: np.float64(17.8), 30: np.float64(17.8), 45: np.float64(17.8), 60: np.float64(17.8), 75: np.float64(17.8)} mm, total about 40 g"
+  },
+  "hold": {
+   "pass": true,
+   "detail": "load 4.6 mN*m; holds 356 mN*m with the knob barely snug (78x)"
+  },
+  "print": {
+   "pass": true,
+   "detail": "base [37.0, 60.5, 28.4] overhang 572 mm2, tray [37.0, 50.0, 9.1] overhang 171 mm2, lid [37.0, 60.5, 21.0] overhang 1166 mm2, left_cover [16.5, 23.6, 1.3] overhang 0 mm2, bay_cover [25.2, 12.2, 3.7] overhang 20 mm2, hood_cap [13.4, 22.5, 2.0] overhang 14 mm2, washer_m [20.6, 20.6, 2.8] overhang 23 mm2, washer_f [20.6, 20.6, 2.8] overhang 23 mm2, bolt [14.4, 14.4, 17.4] overhang 109 mm2, nut [10.0, 11.5, 3.1] overhang 30 mm2, pins [22.6, 6.6, 8.3] overhang 0 mm2"
+  },
+  "print_detail": {
+   "base": {
+    "size": [
+     37.0,
+     60.5,
+     28.4
+    ],
+    "overhang_mm2": 572.0,
+    "qty": 1,
+    "volume_cm3": 15.84
+   },
+   "tray": {
+    "size": [
+     37.0,
+     50.0,
+     9.1
+    ],
+    "overhang_mm2": 171.0,
+    "qty": 1,
+    "volume_cm3": 3.72
+   },
+   "lid": {
+    "size": [
+     37.0,
+     60.5,
+     21.0
+    ],
+    "overhang_mm2": 1166.0,
+    "qty": 1,
+    "volume_cm3": 11.8
+   },
+   "left_cover": {
+    "size": [
+     16.5,
+     23.6,
+     1.3
+    ],
+    "overhang_mm2": 0.0,
+    "qty": 1,
+    "volume_cm3": 0.32
+   },
+   "bay_cover": {
+    "size": [
+     25.2,
+     12.2,
+     3.7
+    ],
+    "overhang_mm2": 20.0,
+    "qty": 1,
+    "volume_cm3": 0.77
+   },
+   "hood_cap": {
+    "size": [
+     13.4,
+     22.5,
+     2.0
+    ],
+    "overhang_mm2": 14.0,
+    "qty": 1,
+    "volume_cm3": 0.6
+   },
+   "washer_m": {
+    "size": [
+     20.6,
+     20.6,
+     2.8
+    ],
+    "overhang_mm2": 23.0,
+    "qty": 1,
+    "volume_cm3": 0.68
+   },
+   "washer_f": {
+    "size": [
+     20.6,
+     20.6,
+     2.8
+    ],
+    "overhang_mm2": 23.0,
+    "qty": 1,
+    "volume_cm3": 0.65
+   },
+   "bolt": {
+    "size": [
+     14.4,
+     14.4,
+     17.4
+    ],
+    "overhang_mm2": 109.0,
+    "qty": 1,
+    "volume_cm3": 0.99
+   },
+   "nut": {
+    "size": [
+     10.0,
+     11.5,
+     3.1
+    ],
+    "overhang_mm2": 30.0,
+    "qty": 1,
+    "volume_cm3": 0.19
+   },
+   "pins": {
+    "size": [
+     22.6,
+     6.6,
+     8.3
+    ],
+    "overhang_mm2": 0.0,
+    "qty": 1,
+    "volume_cm3": 0.33
+   }
+  },
+  "failing": 0
+ },
+ "run 2 (worst case)": {
+  "sweep": {
+   "pass": true,
+   "detail": "max overlap 0.0 mm3; stops catch at -1 and 79 deg"
+  },
+  "stops": {
+   "pass": true,
+   "detail": "-1 / 79 deg"
+  },
+  "lock": {
+   "pass": true,
+   "detail": "overlap at steps {0: 0.0, 15: 0.0, 30: -0.0, 45: 0.0, 60: 0.0, 75: -0.0} mm3; half a step off, the teeth would overlap {7: 51.1, 22: 51.1, 37: 51.1, 52: 51.1, 67: 51.1} mm3"
+  },
+  "clearance": {
+   "pass": true,
+   "detail": "{0: 0.2, 15: 0.29, 30: 0.29, 45: 0.29, 60: 0.29, 75: 0.2} mm"
+  },
+  "cable_fit": {
+   "pass": true,
+   "detail": "{0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+  },
+  "cable_out": {
+   "pass": true,
+   "detail": "{0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+  },
+  "cable_seen": {
+   "pass": true,
+   "detail": "0 deg: 0 visible []; 30 deg: 0 visible []; 75 deg: 0 visible []"
+  },
+  "bend": {
+   "pass": true,
+   "detail": "smallest radius 2.98 mm"
+  },
+  "twist": {
+   "pass": true,
+   "detail": "laid in at 45 deg: at most 45 deg over 8.1 mm = 5.6 deg/mm"
+  },
+  "ribbon_twist": {
+   "pass": true,
+   "detail": "at most 16.4 deg/mm (a 4-wire ribbon twists easily up to about 20)"
+  },
+  "length": {
+   "pass": true,
+   "detail": "route 107 mm; about 81 mm spare goes in the tray (tray floor 35 x 48 mm, 6.8 mm deep)"
+  },
+  "fit_atom": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_lid": {
+   "pass": true,
+   "detail": "overlap lowering 0.00, sliding 0.00 mm3"
+  },
+  "fit_lock": {
+   "pass": true,
+   "detail": "bolt overlap -0.000 mm3"
+  },
+  "thread": {
+   "pass": true,
+   "detail": "plug 10.0 x 10.5 x 5.5 mm; overlap by stage {'along the bore': 0.0, 'tilt head up': 0.0, 'lift out': 0.0} mm3"
+  },
+  "groove": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_side": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_tray": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_cover": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_usb": {
+   "pass": true,
+   "detail": "moulding 12.0 x 7.5 mm; overlap 0.00 mm3"
+  },
+  "fit_ir": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "fit_hood": {
+   "pass": true,
+   "detail": "overlap 0.00 mm3"
+  },
+  "held_atom": {
+   "pass": true,
+   "detail": "{'up': True, 'fwd': True, 'back': True, 'side': True}"
+  },
+  "held_ir": {
+   "pass": true,
+   "detail": "{'up (plug end)': True, 'fwd': True, 'back': True, 'side': True}"
+  },
+  "beam": {
+   "pass": true,
+   "detail": "{0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+  },
+  "tip": {
+   "pass": true,
+   "detail": "COM margin {0: np.float64(17.9), 15: np.float64(17.9), 30: np.float64(17.9), 45: np.float64(17.9), 60: np.float64(17.9), 75: np.float64(17.9)} mm, total about 41 g"
+  },
+  "hold": {
+   "pass": true,
+   "detail": "load 4.6 mN*m; holds 356 mN*m with the knob barely snug (78x)"
+  },
+  "print": {
+   "pass": true,
+   "detail": "base [37.0, 60.5, 28.4] overhang 572 mm2, tray [37.0, 50.0, 9.1] overhang 171 mm2, lid [37.0, 60.5, 21.0] overhang 1166 mm2, left_cover [16.5, 23.6, 1.3] overhang 0 mm2, bay_cover [25.2, 12.2, 3.7] overhang 20 mm2, hood_cap [13.4, 22.5, 2.0] overhang 14 mm2, washer_m [20.6, 20.6, 2.8] overhang 23 mm2, washer_f [20.6, 20.6, 2.8] overhang 23 mm2, bolt [14.4, 14.4, 17.4] overhang 109 mm2, nut [10.0, 11.5, 3.1] overhang 30 mm2, pins [22.6, 6.6, 8.3] overhang 0 mm2"
+  },
+  "print_detail": {
+   "base": {
+    "size": [
+     37.0,
+     60.5,
+     28.4
+    ],
+    "overhang_mm2": 572.0,
+    "qty": 1,
+    "volume_cm3": 15.84
+   },
+   "tray": {
+    "size": [
+     37.0,
+     50.0,
+     9.1
+    ],
+    "overhang_mm2": 171.0,
+    "qty": 1,
+    "volume_cm3": 3.72
+   },
+   "lid": {
+    "size": [
+     37.0,
+     60.5,
+     21.0
+    ],
+    "overhang_mm2": 1166.0,
+    "qty": 1,
+    "volume_cm3": 11.8
+   },
+   "left_cover": {
+    "size": [
+     16.5,
+     23.6,
+     1.3
+    ],
+    "overhang_mm2": 0.0,
+    "qty": 1,
+    "volume_cm3": 0.32
+   },
+   "bay_cover": {
+    "size": [
+     25.2,
+     12.2,
+     3.7
+    ],
+    "overhang_mm2": 20.0,
+    "qty": 1,
+    "volume_cm3": 0.77
+   },
+   "hood_cap": {
+    "size": [
+     13.4,
+     22.5,
+     2.0
+    ],
+    "overhang_mm2": 14.0,
+    "qty": 1,
+    "volume_cm3": 0.6
+   },
+   "washer_m": {
+    "size": [
+     20.6,
+     20.6,
+     2.8
+    ],
+    "overhang_mm2": 23.0,
+    "qty": 1,
+    "volume_cm3": 0.68
+   },
+   "washer_f": {
+    "size": [
+     20.6,
+     20.6,
+     2.8
+    ],
+    "overhang_mm2": 23.0,
+    "qty": 1,
+    "volume_cm3": 0.65
+   },
+   "bolt": {
+    "size": [
+     14.4,
+     14.4,
+     17.4
+    ],
+    "overhang_mm2": 109.0,
+    "qty": 1,
+    "volume_cm3": 0.99
+   },
+   "nut": {
+    "size": [
+     10.0,
+     11.5,
+     3.1
+    ],
+    "overhang_mm2": 30.0,
+    "qty": 1,
+    "volume_cm3": 0.19
+   },
+   "pins": {
+    "size": [
+     22.6,
+     6.6,
+     8.3
+    ],
+    "overhang_mm2": 0.0,
+    "qty": 1,
+    "volume_cm3": 0.33
+   }
+  },
+  "failing": 0
+ }
+}

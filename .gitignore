@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Private: Homebridge config (bridge PIN/username, device MAC and IP). See config.example.json.
+config.json
+
+# Private: full flash dump of the ATOM Lite before HAA (may hold Wi-Fi and pairing data)
+backup/
+
+# Official HAA release binary: download it from the HAA releases page instead
+firmware/
+
+# Build outputs (the STLs themselves are committed)
+housing/*.zip
+housing/viewer/parts/

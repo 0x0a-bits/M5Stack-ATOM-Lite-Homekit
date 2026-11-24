@@ -1,0 +1,217 @@
+{
+ "run 1 (nominal)": {
+  "params": {
+   "W": 35.0,
+   "L": 46.0,
+   "HB": 15.5,
+   "LID_Y0": 15.7,
+   "LID_TOP": 25.7,
+   "HOOD_TOP": 27.4,
+   "LID_FLOOR": 2.0,
+   "AXIS_Y": 19.0,
+   "AXIS_Z": -23.0,
+   "R_KN": 8.0,
+   "CLR": 0.3,
+   "TRAVEL": 75,
+   "CH_X0": 13.3,
+   "CH_X1": 15.9,
+   "CH_Y1": 9.0,
+   "CROSS_Z0": -21.4,
+   "CROSS_Z1": -18.6,
+   "LATCH_IN": 0.8,
+   "CABLE_R": 1.0,
+   "CABLE_LEN": 200.0,
+   "ATOM_G": 5.5,
+   "IR_G": 4.6,
+   "PLA": 0.00124,
+   "FILL": 0.5
+  },
+  "results": {
+   "sweep": {
+    "pass": true,
+    "detail": "max overlap 0.0 mm3 (at 0 deg); stops catch at -1 and 79 deg"
+   },
+   "stops": {
+    "pass": true,
+    "detail": "low -1, high 79"
+   },
+   "clearance": {
+    "pass": true,
+    "detail": "{0: 0.2, 15: 0.3, 30: 0.3, 45: 0.3, 60: 0.3, 75: 0.3} mm"
+   },
+   "cable_fit": {
+    "pass": true,
+    "detail": "overlap with parts {0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+   },
+   "cable_hidden": {
+    "pass": true,
+    "detail": "outside envelope {0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+   },
+   "cable_seen": {
+    "pass": true,
+    "detail": "0 deg: 0 visible point(s) []; 30 deg: 0 visible point(s) []; 75 deg: 0 visible point(s) []"
+   },
+   "cable_len": {
+    "pass": true,
+    "detail": "route 87 mm; spare 101 mm of a 200 mm cable (right channel holds a doubled loop of about 73 mm, the bay the rest)"
+   },
+   "bend": {
+    "pass": true,
+    "detail": "fixed part 3.00 mm; lid part 3.00 mm (need >= 3)"
+   },
+   "twist": {
+    "pass": true,
+    "detail": "laid in at 45 deg -> at most 45 deg over 8.6 mm = 5.2 deg/mm (keep <= 7)"
+   },
+   "fit_atom": {
+    "pass": true,
+    "detail": "hits base 0.00 mm3; side latches flex by 0.50 mm"
+   },
+   "fit_cover": {
+    "pass": true,
+    "detail": "overlap 0.00 mm3"
+   },
+   "fit_usb": {
+    "pass": true,
+    "detail": "overlap 0.00 mm3"
+   },
+   "fit_ir": {
+    "pass": true,
+    "detail": "overlap 0.00 mm3"
+   },
+   "fit_cap": {
+    "pass": true,
+    "detail": "overlap 0.00 mm3"
+   },
+   "held_atom": {
+    "pass": true,
+    "detail": "blocked moving {'up': True, 'fwd': True, 'back': True, 'side': True}"
+   },
+   "held_ir": {
+    "pass": true,
+    "detail": "blocked moving {'up (plug end)': True, 'fwd': True, 'back': True, 'side': True} (far end: held by the 2 pegs)"
+   },
+   "beam": {
+    "pass": true,
+    "detail": "cone overlap with parts {0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+   },
+   "tip": {
+    "pass": true,
+    "detail": "margin to the edge {0: np.float64(17.3), 15: np.float64(17.3), 30: np.float64(17.3), 45: np.float64(17.3), 60: np.float64(17.3), 75: np.float64(16.5)} mm"
+   },
+   "mass_g": 28.4,
+   "hold": {
+    "pass": true,
+    "detail": "load 4.0 mN*m (lid 11 g at 19 mm); holds 236 mN*m with the knob barely snug = 59x"
+   }
+  }
+ },
+ "run 2 (worst case)": {
+  "params": {
+   "W": 35.0,
+   "L": 46.0,
+   "HB": 15.5,
+   "LID_Y0": 15.7,
+   "LID_TOP": 25.7,
+   "HOOD_TOP": 27.4,
+   "LID_FLOOR": 2.0,
+   "AXIS_Y": 19.0,
+   "AXIS_Z": -23.0,
+   "R_KN": 8.0,
+   "CLR": 0.3,
+   "TRAVEL": 75,
+   "CH_X0": 13.3,
+   "CH_X1": 15.9,
+   "CH_Y1": 9.0,
+   "CROSS_Z0": -21.4,
+   "CROSS_Z1": -18.6,
+   "LATCH_IN": 0.8,
+   "CABLE_R": 1.25,
+   "CABLE_LEN": 200.0,
+   "ATOM_G": 5.5,
+   "IR_G": 4.6,
+   "PLA": 0.00124,
+   "FILL": 0.5,
+   "DEV_GROW": 0.15
+  },
+  "results": {
+   "sweep": {
+    "pass": true,
+    "detail": "max overlap 0.0 mm3 (at 0 deg); stops catch at -1 and 79 deg"
+   },
+   "stops": {
+    "pass": true,
+    "detail": "low -1, high 79"
+   },
+   "clearance": {
+    "pass": true,
+    "detail": "{0: 0.2, 15: 0.3, 30: 0.3, 45: 0.3, 60: 0.3, 75: 0.3} mm"
+   },
+   "cable_fit": {
+    "pass": true,
+    "detail": "overlap with parts {0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+   },
+   "cable_hidden": {
+    "pass": true,
+    "detail": "outside envelope {0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+   },
+   "cable_seen": {
+    "pass": true,
+    "detail": "0 deg: 0 visible point(s) []; 30 deg: 0 visible point(s) []; 75 deg: 0 visible point(s) []"
+   },
+   "cable_len": {
+    "pass": true,
+    "detail": "route 87 mm; spare 101 mm of a 200 mm cable (right channel holds a doubled loop of about 73 mm, the bay the rest)"
+   },
+   "bend": {
+    "pass": true,
+    "detail": "fixed part 3.00 mm; lid part 3.00 mm (need >= 3)"
+   },
+   "twist": {
+    "pass": true,
+    "detail": "laid in at 45 deg -> at most 45 deg over 8.6 mm = 5.2 deg/mm (keep <= 7)"
+   },
+   "fit_atom": {
+    "pass": true,
+    "detail": "hits base 0.00 mm3; side latches flex by 0.65 mm"
+   },
+   "fit_cover": {
+    "pass": true,
+    "detail": "overlap 0.00 mm3"
+   },
+   "fit_usb": {
+    "pass": true,
+    "detail": "overlap 0.00 mm3"
+   },
+   "fit_ir": {
+    "pass": true,
+    "detail": "overlap 0.00 mm3"
+   },
+   "fit_cap": {
+    "pass": true,
+    "detail": "overlap 0.00 mm3"
+   },
+   "held_atom": {
+    "pass": true,
+    "detail": "blocked moving {'up': True, 'fwd': True, 'back': True, 'side': True}"
+   },
+   "held_ir": {
+    "pass": true,
+    "detail": "blocked moving {'up (plug end)': True, 'fwd': True, 'back': True, 'side': True} (far end: held by the 2 pegs)"
+   },
+   "beam": {
+    "pass": true,
+    "detail": "cone overlap with parts {0: 0.0, 15: 0.0, 30: 0.0, 45: 0.0, 60: 0.0, 75: 0.0} mm3"
+   },
+   "tip": {
+    "pass": true,
+    "detail": "margin to the edge {0: np.float64(17.3), 15: np.float64(17.3), 30: np.float64(17.3), 45: np.float64(17.3), 60: np.float64(17.3), 75: np.float64(16.5)} mm"
+   },
+   "mass_g": 28.4,
+   "hold": {
+    "pass": true,
+    "detail": "load 4.0 mN*m (lid 11 g at 19 mm); holds 236 mN*m with the knob barely snug = 59x"
+   }
+  }
+ }
+}

@@ -1,0 +1,274 @@
+<title>HomeKit Ceiling Fan Remote</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column for a build log, with wide figures and tables allowed to break out a little. */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --ink: #16202a;
+  --muted: #5a6672;
+  --rule: #d9dee3;
+  --accent: #b3261e;       /* infrared red, used sparingly */
+  --accent-soft: #f6e3e1;
+  --code-bg: #eef1f4;
+  --ok: #1f7a4d;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161b; --surface: #182028; --ink: #e6ebf0; --muted: #9aa6b2; --rule: #2b3640;
+    --accent: #ff7a6e; --accent-soft: #3a2220; --code-bg: #1d2731; --ok: #5cc98f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161b; --surface: #182028; --ink: #e6ebf0; --muted: #9aa6b2; --rule: #2b3640;
+  --accent: #ff7a6e; --accent-soft: #3a2220; --code-bg: #1d2731; --ok: #5cc98f; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 46rem; margin: 0 auto; padding-block: 2.5rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 2.75rem; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.6rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 1.15rem; color: var(--muted); }
+header { display: flex; flex-direction: column; gap: 0.9rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.15rem 0.55rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 4px; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; background: var(--code-bg); padding: 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: inherit; }
+ul, ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 500; font-size: 0.85rem; color: var(--muted); background: var(--code-bg); }
+tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); white-space: nowrap; }
+/* Photo placeholders: replace each <div class="photo"> with an <img> when photos arrive. */
+figure { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.photo { aspect-ratio: 4 / 3; max-width: 100%; border: 2px dashed var(--rule); border-radius: 8px; background: var(--surface);
+  display: grid; place-items: center; text-align: center; padding: 1rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.85rem; }
+.photo.wide { aspect-ratio: 16 / 9; }
+.photo.tall { aspect-ratio: 9 / 16; max-height: 32rem; margin-inline: auto; width: min(100%, 18rem); }
+figcaption { font-size: 0.88rem; color: var(--muted); }
+.photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+.note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; }
+.steps { counter-reset: step; list-style: none; padding: 0; gap: 1.6rem; }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0 0.8rem; }
+.steps > li::before { content: counter(step); font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
+  width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); }
+.steps > li > div { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+.lessons { display: grid; gap: 0.9rem; }
+.lesson { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.lesson h3 { font-size: 1rem; }
+.lesson p { color: var(--muted); font-size: 0.95rem; }
+details { border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+summary { cursor: pointer; padding: 0.7rem 1rem; font-family: var(--font-display); font-weight: 500; }
+details > div { padding: 0 1rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.copy { align-self: flex-start; font: 500 0.85rem var(--font-body); color: var(--ink); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; }
+.wave { width: 100%; height: auto; display: block; }
+.wave text { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.wave .sig { fill: none; stroke: var(--accent); stroke-width: 2; }
+.wave .base { stroke: var(--rule); stroke-width: 1; }
+.mermaid { background: var(--surface); border: 1px solid var(--rule); }
+footer { color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Home automation build log</span>
+  <h1>HomeKit Ceiling Fan Remote</h1>
+  <p class="lede">An M5Stack ATOM Lite with an infrared unit, running HAA firmware, replaces a Raspberry Pi, Homebridge and a Broadlink RM. The fan and its light now appear directly in Apple Home, with no bridge.</p>
+  <div class="meta">
+    <span class="chip">ESP32-PICO-D4</span><span class="chip">HAA 12.19.1</span><span class="chip">IR 38 kHz</span><span class="chip">Apple Home</span>
+  </div>
+</header>
+
+<figure>
+  <div class="photo wide">Photo: the finished ATOM Lite + Unit IR, mounted near the fan</div>
+  <figcaption>The whole controller: one ATOM Lite and one Unit IR on its Grove cable, powered by a USB wall charger.</figcaption>
+</figure>
+
+<section>
+  <h2>What it does</h2>
+  <p>The old setup needed three devices: a Raspberry Pi 4 running Homebridge, the BroadlinkRM plugin, and a Broadlink RM IR blaster. The new one is a single coin-sized ESP32 board that speaks HomeKit itself and sends the fan's infrared codes.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>In the Home app</th><th>What the ATOM sends</th></tr></thead>
+    <tbody>
+      <tr><td>Fan on</td><td><code>on</code>, then the code for the slider's speed</td></tr>
+      <tr><td>Fan slider</td><td>Snaps to the nearest 10% when released, then sends <code>on</code> and that speed's code</td></tr>
+      <tr><td>Fan off</td><td><code>off</code></td></tr>
+      <tr><td>Light switch</td><td>The light's toggle code, sent twice per tap (on and off use the same code)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="photos">
+    <figure><div class="photo tall">Screenshot: fan control in the Home app</div><figcaption>The fan's slider snaps to 10% steps.</figcaption></figure>
+    <figure><div class="photo tall">Screenshot: the light switch in the Home app</div><figcaption>The light is a plain on/off switch.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Hardware</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Part</th><th>Details</th></tr></thead>
+    <tbody>
+      <tr><td>M5Stack ATOM Lite (C008)</td><td>ESP32-PICO-D4, 4 MB flash, USB-C, FTDI USB-serial chip</td></tr>
+      <tr><td>M5Stack Unit IR (U002)</td><td>940 nm IR LED switched by a transistor, IR receiver; rated range under 5 m</td></tr>
+      <tr><td>USB-C cable and wall charger</td><td>A wall charger, not a computer port (see lessons below)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Grove pin</th><th>ATOM GPIO</th><th>Unit IR</th></tr></thead>
+    <tbody>
+      <tr><td>Yellow</td><td class="num">G26</td><td>IR transmitter (LED)</td></tr>
+      <tr><td>White</td><td class="num">G32</td><td>IR receiver (unused)</td></tr>
+      <tr><td>Red / Black</td><td class="num">5V / GND</td><td>Power</td></tr>
+    </tbody>
+  </table></div>
+  <figure>
+    <div class="photo">Photo: Unit IR plugged into the ATOM's Grove port, showing the cable</div>
+    <figcaption>Use the Unit IR, not the ATOM's built-in IR LED on G12, which is too weak to reach the fan.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>How a tap reaches the fan</h2>
+  <pre class="mermaid">
+flowchart LR
+  A[Home app on iPhone] -->|HomeKit over Wi-Fi| B[ATOM Lite running HAA]
+  B -->|G26| C[Unit IR LED]
+  C -->|38 kHz infrared| D[Ceiling fan receiver]
+  </pre>
+  <p>Every code is a 120-bit frame the fan's remote sends twice, 30 ms apart. Each frame starts with a long header, then each bit is a short mark followed by a short space (0) or a long space (1):</p>
+  <svg class="wave" viewBox="0 0 640 120" role="img" aria-label="IR frame timing: header mark 3500 microseconds, header space 1735, bit 0 is 455 mark and 425 space, bit 1 is 455 mark and 1280 space">
+    <line class="base" x1="10" y1="80" x2="630" y2="80"/>
+    <path class="sig" d="M10 80 H20 V30 H190 V80 H275 V30 H297 V80 H318 V30 H340 V80 H402 V30 H424 V80 H630"/>
+    <text x="70" y="22">header 3500 µs</text>
+    <text x="198" y="100">1735 µs</text>
+    <text x="286" y="22">bit 0</text>
+    <text x="284" y="112">455 / 425</text>
+    <text x="352" y="22">bit 1</text>
+    <text x="350" y="112">455 / 1280</text>
+    <text x="440" y="60">… 120 bits, then a 455 µs footer mark</text>
+  </svg>
+</section>
+
+<section>
+  <h2>Build steps</h2>
+  <ol class="steps">
+    <li><div>
+      <h3>Flash HAA over USB</h3>
+      <p>Download <code>fullhaaboot_esp32.bin</code> from the official HAA release and check its SHA-256 against the one GitHub publishes. Back up the original flash, then erase and write it at offset <code>0x0</code> with esptool:</p>
+      <pre><code>python -m esptool --port COM5 erase-flash
+python -m esptool --port COM5 -b 115200 --before default-reset --after hard-reset write-flash -fs 2MB -fm dio 0x0 fullhaaboot_esp32.bin</code></pre>
+      <p>The HAA wiki uses 460800 baud, but this ATOM's FTDI link dropped bytes at that speed, so 115200 is used. Long backup reads also failed, so the 4 MB backup was read in 256 KB pieces with retries.</p>
+      <figure><div class="photo">Photo or screenshot: esptool finishing with "Hash of data verified"</div><figcaption>The write is verified against an MD5 computed on the chip.</figcaption></figure>
+    </div></li>
+    <li><div>
+      <h3>Connect it to Wi-Fi</h3>
+      <p>After flashing, the ATOM starts an access point named <code>HAA-</code> plus the end of its MAC address. Join it, open <code>http://192.168.4.1:4567</code>, pick your 2.4 GHz network, set the SPI flash mode to DIO, and save. It then downloads the rest of HAA, which takes about 10 minutes.</p>
+      <figure><div class="photo">Screenshot: HAA setup page on the phone</div><figcaption>HAA's setup page, used for Wi-Fi and for the configuration script.</figcaption></figure>
+    </div></li>
+    <li><div>
+      <h3>Convert the Broadlink codes</h3>
+      <p>The Homebridge <code>config.json</code> already held every code the Broadlink had learned, so nothing had to be re-learned. A Broadlink IR packet starts with <code>0x26</code>; the rest is a list of pulse lengths. The script <code>convert_broadlink.py</code> decodes them and fits them to an HAA "protocol" (header, bit 0, bit 1, footer), which keeps the commands short.</p>
+      <ul>
+        <li>One Broadlink unit is 8192/269 ≈ <strong>30.45 µs</strong>. python-broadlink's 32.84 µs value is about 7% too long (python-broadlink issue #839).</li>
+        <li>Byte 6 of each frame is the fan speed, <code>0x21</code> to <code>0x29</code>. The learned 90% and 100% codes are identical.</li>
+        <li>The last byte is a checksum: the XOR of bytes 0–13, XOR <code>0x22</code>. It holds for every code.</li>
+        <li>The light's on and off codes are the same toggle code.</li>
+      </ul>
+    </div></li>
+    <li><div>
+      <h3>Write the HAA script</h3>
+      <p><code>build_haa_config.py</code> generates the script and <code>verify_config.py</code> checks every command against the Homebridge codes. Key choices:</p>
+      <ul>
+        <li>Fan service with a 0–100% slider and one entry per value. Values 10, 20 … 100 send <code>on</code> then that speed; every other value only snaps the slider to the nearest ten.</li>
+        <li>No separate "on" action, because HAA would send it at the same moment as the speed code and the two would collide.</li>
+        <li>The light is a Switch that sends the toggle code twice.</li>
+        <li>Both remember their state after a restart but send nothing on boot, so a power cut won't flip the light.</li>
+        <li>Wi-Fi modem sleep off and frequent ARP announcements, which stopped the Wi-Fi drops.</li>
+      </ul>
+      <details>
+        <summary>Full HAA script (paste into the setup page)</summary>
+        <div>
+          <button class="copy" id="copy-config" type="button">Copy script</button>
+          <pre><code id="config-json">{{CONFIG_JSON}}</code></pre>
+        </div>
+      </details>
+    </div></li>
+    <li><div>
+      <h3>Save it through Setup Mode</h3>
+      <p>To reach the setup page again later: plug the ATOM in, unplug it within about 2 seconds, then plug it back in. It boots into Setup Mode, and the page is at <code>http://&lt;ATOM IP&gt;:4567</code>. Paste the script, leave the other options alone and save. If the page stops loading, close the browser tab and enter Setup Mode again.</p>
+    </div></li>
+    <li><div>
+      <h3>Pair it in Apple Home</h3>
+      <p>Add it in the Home app with the QR code or setup code from the HAA installation wiki. After any change to the slider range or the number of accessories, re-pair: in Setup Mode tick <strong>Reset HomeKit ID</strong>, save, then add it again. Removing it in the Home app alone does not unpair the ATOM.</p>
+      <figure><div class="photo">Screenshot: adding the accessory in the Home app</div><figcaption>The fan and the light appear as two accessories.</figcaption></figure>
+    </div></li>
+    <li><div>
+      <h3>Mount it</h3>
+      <p>Put the ATOM on a wall charger close to the fan's IR receiver, with a clear line of sight. The single IR LED is the main range limit.</p>
+      <figure><div class="photo">Photo: the mounting spot, showing line of sight to the fan</div><figcaption>Final position and distance to the fan's receiver.</figcaption></figure>
+    </div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Lessons learned</h2>
+  <div class="lessons">
+    <div class="lesson"><h3>HAA has no command queue</h3><p>Homebridge sent codes one at a time through the Broadlink. HAA runs separate actions in parallel, so two codes fired by one tap collide in the air. Codes listed inside one action are sent in order, so anything that must happen in sequence goes in one list.</p></div>
+    <div class="lesson"><h3>Laptop USB power knocked Wi-Fi off</h3><p>The IR LED's current pulses sagged the laptop's USB supply and the ATOM dropped off Wi-Fi for about 20 seconds. A wall charger fixed it.</p></div>
+    <div class="lesson"><h3>Debug logging caused dropouts</h3><p>With HAA's network log switched on, fan commands were followed by 20-second outages. Turning logging off, with Wi-Fi modem sleep off and ARP every 3 seconds, stopped them.</p></div>
+    <div class="lesson"><h3>The slider shows HAA's step number</h3><p>With 10 speed steps, Home labels the slider 0–10%. A 0–100% slider that snaps to the nearest ten gives proper percentages.</p></div>
+    <div class="lesson"><h3>Some scripts are rejected silently</h3><p>A Switch whose action uses a long RAW IR code made HAA reject the whole script and boot into Setup Mode. Protocol commands work.</p></div>
+    <div class="lesson"><h3>Actions run on boot by default</h3><p>Without <code>"xa":0</code>, every restart would send the fan's off code and toggle the light.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Files</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>haa_config.json</code></td><td>The script running on the ATOM</td></tr>
+      <tr><td><code>build_haa_config.py</code></td><td>Builds the script; its comments explain each choice</td></tr>
+      <tr><td><code>convert_broadlink.py</code></td><td>Decodes the Broadlink codes into HAA protocol commands</td></tr>
+      <tr><td><code>verify_config.py</code></td><td>Checks every command against the Homebridge config</td></tr>
+      <tr><td><code>capture_logger.py</code>, <code>ping_monitor.py</code></td><td>Troubleshooting: serial/network log capture and outage detection</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Status</h2>
+  <p>Fan on, off, speed and the light all work from Home and Siri. The Pi and the Broadlink stay running for a week of everyday use before they are retired.</p>
+</section>
+
+<footer>Firmware: HAA (Home Accessory Architect) by RavenSystem. Codes originally learned with a Broadlink RM via homebridge-broadlink-rm-pro.</footer>
+</div>
+
+<script>
+document.getElementById('copy-config').addEventListener('click', function () {
+  var btn = this, text = document.getElementById('config-json').textContent;
+  function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = 'Copy script'; }, 1800); }
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(document.getElementById('config-json'));
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected, press Ctrl+C');
+  }
+  try { navigator.clipboard.writeText(text).then(function () { done('Copied'); }, fallback); } catch (e) { fallback(); }
+});
+</script>
