@@ -124,7 +124,7 @@ def find_photo(name):
 def photo_html(attrs, public):
     name, alt, cap = attrs["name"], attrs.get("alt", ""), attrs.get("cap", "")
     ar = attrs.get("ar", "4/3")
-    width = f' style="max-width:{attrs["w"]};width:100%;margin-inline:auto"' if "w" in attrs else ""
+    width = f' style="max-width:{attrs["w"]};width:100%;margin-inline:auto"' if "w" in attrs else ""   # centred in the column
     p = find_photo(name)
     if p:
         inner = f'<div class="ph" style="--ar:{ar}"><img src="img/{p.name}" alt="{html.escape(alt)}" loading="lazy"></div>'
@@ -146,7 +146,7 @@ def fill_photos(page, public):
         page = re.sub(r'<div class="swap-l">\s*</div>', "", page)
         page = re.sub(r'<div class="swap">\s*<span class="arrow"[^>]*>→</span>\s*</div>', "", page)
         page = re.sub(r'<div class="flow">\s*</div>', "", page)
-        page = re.sub(r'<div class="wide"[^>]*>\s*<div class="pair">\s*</div>\s*</div>', "", page)
+        page = re.sub(r'<div class="(?:wide|col)[^"]*"[^>]*>\s*<div class="(?:pair|phones)">\s*</div>\s*</div>', "", page)
     return page
 
 
@@ -170,6 +170,24 @@ def full_doc(fragment, extra_head="", extra_body=""):
 EMBED_JS = """<script>(function(){var last=0;function s(){var b=document.body,cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))+4;
 if(Math.abs(h-last)>2){last=h;parent.postMessage({type:'embed-height',h:h},'*');}}
 if('ResizeObserver' in window)new ResizeObserver(s).observe(document.documentElement);addEventListener('load',s);setTimeout(s,400);})();</script>"""
+EMBED_FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323'
+               '&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">')
+# the 3D pages wear the site's 0x0a bits look: black, grey, blue, red, the VT323 pixel face, square corners
+EMBED_THEME = EMBED_FONTS + """<style>
+:root,:root[data-theme]{--bg:#24282e!important;--panel:#1d2025!important;--stage:#181b1f!important;--ink:#e4e8ed!important;
+  --muted:#a0a9b5!important;--line:#3b424c!important;--pla:#5aa6ff!important;--pla-soft:#1d2d44!important;--accent:#ff4d63!important;
+  --ok:#5aa6ff!important;--ok-soft:#1d2d44!important;--f-display:"VT323","Courier New",monospace!important;color-scheme:dark}
+body{font-synthesis:none}
+h1,h2,h3,.nm,.letter,.same b{font-weight:400!important;letter-spacing:.01em}
+h1{font-size:clamp(34px,5.5vw,56px)!important}h2{font-size:26px}.detail h2{font-size:38px!important}.nm{font-size:20px!important}.same b{font-size:20px!important}
+.letter{font-size:18px!important}
+.viewer,.detail,.card,.tbl,.kpi,.chip,.letter,.thumb,.legend i{border-radius:0!important}
+.card[aria-pressed="true"]{box-shadow:0 0 0 1px var(--pla)!important}
+::selection{background:#5aa6ff;color:#000}
+</style>"""
+# model colours: teal PLA becomes blue, the second part a pale blue-grey, the bezel red
+MODEL_COLOURS = (("0x2f8f86", "0x3d7fe0"), ("#2f8f86", "#3d7fe0"), ("0x7cc9bf", "0x9fb4cc"), ("#7cc9bf", "#9fb4cc"),
+                 ("0x9fd6cf", "0x9fb4cc"), ("#9fd6cf", "#9fb4cc"), ("0xd2492f", "0xe8364a"), ("#d2492f", "#e8364a"))
 EMBED_COMMON = "<style>html,body{height:auto!important;min-height:0!important}</style>"
 CONCEPT_EMBED_CSS = ("<style>.wrap>header,section.box,section.specs,p.next,#d-facts,.pc,.picker-head p{display:none!important}"
                      "body{padding-block:16px!important}</style>")
@@ -243,10 +261,12 @@ def build():
                              ("The same in all ten", "The same in all five")):
                 assert old in html_, old
                 html_ = html_.replace(old, new)
+        for a, b in MODEL_COLOURS:
+            html_ = html_.replace(a, b)
         check_public(page, html_)
         css = f"<style>{hide}{{display:none!important}}body{{padding-block:16px!important}}</style>"
-        (OUT / sub / "index.html").write_text(full_doc(html_), encoding="utf-8")
-        (OUT / sub / "embed.html").write_text(full_doc(html_, EMBED_COMMON + css, EMBED_JS), encoding="utf-8")
+        (OUT / sub / "index.html").write_text(full_doc(html_, EMBED_THEME), encoding="utf-8")
+        (OUT / sub / "embed.html").write_text(full_doc(html_, EMBED_THEME + EMBED_COMMON + css, EMBED_JS), encoding="utf-8")
         if sub == "fixed40":   # the site shows five of the ten designs
             d = json.loads((F40 / data).read_text(encoding="utf-8"))
             d["concepts"] = [c for c in d["concepts"] if c["id"] in SHOW_DESIGNS]

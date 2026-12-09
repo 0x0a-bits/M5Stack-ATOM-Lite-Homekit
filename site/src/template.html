@@ -9,91 +9,109 @@
 {{OG_IMAGE}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
 /* Layout: a build log. One reading column (~68ch) with wide breakouts for the diagram, the 3D
-   viewers and photo pairs; a sticky chapter bar; datasheet details (pins, timings) set in mono. */
+   viewers and photo pairs; a sticky chapter bar; datasheet details (pins, timings) set in mono.
+   Look: "0x0a bits" - a terminal at night. Dark grey screen, light grey text, black code panes, the VT323
+   pixel face from the 0x0a bits splash for headings and labels, square cards with plain borders, a faint dot grid.
+   Blue = data and wiring (links, Grove, byte 6). Red = infrared and highlights (the signal, byte 14). */
 :root{
-  --bg:#eef1f0; --paper:#ffffff; --ink:#142028; --muted:#56636b; --line:#d3dadb; --soft:#e3e8e8;
-  --ir:#c72a4f; --ir-soft:#f6dde3; --wire:#0d7472; --wire-soft:#d8ecea;
-  --g-yel:#e2ad00; --g-wht:#f4f4f1; --g-red:#d63a2f; --g-blk:#2a2a2a;
-  --f-display:"Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --bg:#1d2025; --paper:#24282e; --soft:#2c3138; --line:#3b424c; --ink:#e4e8ed; --muted:#a0a9b5;
+  --ir:#ff4d63; --ir-soft:#3d1c23; --wire:#5aa6ff; --wire-soft:#1d2d44;
+  --g-yel:#e2ad00; --g-wht:#d9d9d4; --g-red:#d63a2f; --g-blk:#0a0a0a;
+  --f-pixel:"VT323","Courier New",ui-monospace,monospace;
+  --f-display:var(--f-pixel);
   --f-body:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
-  --col:44rem; --wide:72rem; --r:10px;
+  --col:44rem; --wide:72rem; --r:0px;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1316; --paper:#151c20; --ink:#e4ebed; --muted:#98a5ac; --line:#28333a; --soft:#1c252a;
-  --ir:#ff6584; --ir-soft:#3a1a23; --wire:#4cc2be; --wire-soft:#15302f;
-  --g-wht:#d9d9d4; --g-blk:#0a0a0a; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0e1316; --paper:#151c20; --ink:#e4ebed; --muted:#98a5ac; --line:#28333a; --soft:#1c252a;
-  --ir:#ff6584; --ir-soft:#3a1a23; --wire:#4cc2be; --wire-soft:#15302f;
-  --g-wht:#d9d9d4; --g-blk:#0a0a0a; color-scheme:dark}
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:4rem}
+html{scroll-behavior:smooth;scroll-padding-top:4rem;background:var(--bg)}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 var(--f-body);
+body{margin:0;color:var(--ink);font:400 1.0625rem/1.65 var(--f-body);font-synthesis:none;
+  background:var(--bg) radial-gradient(color-mix(in srgb,var(--line) 60%,transparent) 1px,transparent 1.4px) 0 0/18px 18px;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--wire);color:#000}
 img{max-width:100%;height:auto;display:block}
 [hidden]{display:none!important}
-a{color:var(--wire);text-underline-offset:.18em;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--ir);outline-offset:3px;border-radius:3px}
-code,kbd,.mono{font-family:var(--f-mono);font-size:.88em}
-code{background:var(--soft);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
-h1,h2,h3{font-family:var(--f-display);font-stretch:82%;line-height:1.08;text-wrap:balance;margin:0}
-h2{font-size:clamp(1.9rem,4.4vw,2.75rem);font-weight:800;letter-spacing:-.01em}
-h3{font-size:1.35rem;font-weight:700;font-stretch:88%}
+a{color:var(--wire);text-underline-offset:.2em;text-decoration-thickness:1px;text-decoration-style:dotted}
+a:hover{text-decoration-style:solid;text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ir);outline-offset:3px}
+code,kbd,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:var(--soft);color:#b9d6ff;padding:.08em .35em;border:1px solid var(--line);overflow-wrap:anywhere}
+b,strong{font-weight:600;color:#f2f5f8}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:.95;text-wrap:balance;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(2.4rem,6.2vw,3.6rem)}
+h3{font-size:1.8rem;line-height:1}
 p{margin:0}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* one centre line: text in a centred reading column, wide parts break out around the same axis */
 .col{max-width:var(--col);margin-inline:auto}
 .wide{max-width:var(--wide);margin-inline:auto}
+.mt{margin-top:2.5rem}
+.phones{display:flex;flex-wrap:wrap;gap:1.5rem 2rem;align-items:flex-start;justify-content:center}
+.phones>figure{flex:0 1 17rem;margin-inline:0!important}
 .flow{display:grid;gap:1.1rem}
 .flow>*{min-width:0}
-.eyebrow{font:500 .75rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ir)}
-.lede{font-size:1.2rem;color:var(--muted);max-width:40rem}
+.eyebrow{font:400 1.2rem/1 var(--f-pixel);letter-spacing:.06em;text-transform:uppercase;color:var(--ir)}
+.eyebrow::before{content:"> ";color:var(--muted)}
+.lede{font-size:1.2rem;color:var(--muted)}
+.lede b{color:var(--ink)}
 .muted{color:var(--muted)}
-ul.clean{margin:0;padding-left:1.1rem;display:grid;gap:.45rem}
+ul.clean{margin:0;padding-left:1.1rem;display:grid;gap:.45rem;list-style:square}
 ul.clean li::marker{color:var(--ir)}
+.cur{display:inline-block;width:.42em;height:.72em;margin-left:.08em;background:var(--wire);vertical-align:-.02em;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.cur{animation:none}}
 
 /* chapter bar */
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--paper) 92%,transparent);
-  backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .bar-in{display:flex;align-items:center;gap:1.25rem;height:3.25rem}
-.brand{font:700 1rem/1 var(--f-display);font-stretch:80%;letter-spacing:.01em;white-space:nowrap;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:.5rem}
-.brand i{width:.6rem;height:.6rem;border-radius:50%;background:var(--ir);box-shadow:0 0 0 3px var(--ir-soft)}
-.chapters{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;margin-left:auto;min-width:0}
+.brand{font:400 1.55rem/1 var(--f-pixel);white-space:nowrap;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:.1rem}
+.brand .pr{color:var(--ir);margin-right:.35rem}
+.brand:hover{color:#fff}
+.chapters{display:flex;gap:.15rem;overflow-x:auto;scrollbar-width:none;margin-left:auto;min-width:0}
 .chapters::-webkit-scrollbar{display:none}
-.chapters a{font:500 .8rem/1 var(--f-mono);color:var(--muted);text-decoration:none;padding:.5rem .6rem;border-radius:6px;white-space:nowrap}
-.chapters a:hover,.chapters a[aria-current="true"]{color:var(--ink);background:var(--soft)}
-.chapters b{color:var(--ir);font-weight:500;margin-right:.3rem}
+.chapters a{font:400 1.15rem/1 var(--f-pixel);color:var(--muted);text-decoration:none;padding:.45rem .55rem;white-space:nowrap}
+.chapters a:hover,.chapters a[aria-current="true"]{color:#000;background:var(--wire)}
+.chapters a:hover b,.chapters a[aria-current="true"] b{color:#000}
+.chapters b{color:var(--ir);font-weight:400;margin-right:.35rem}
 
 /* hero */
-.hero{padding-block:clamp(2.5rem,7vw,5rem) 2.5rem;border-bottom:1px solid var(--line);background:var(--paper)}
-.hero h1{font-size:clamp(2.8rem,9vw,6.2rem);font-weight:800;font-stretch:75%;letter-spacing:-.015em;line-height:.95}
-.hero h1 span{color:var(--ir)}
+.hero{position:relative;padding-block:clamp(2.5rem,7vw,5rem) 2.5rem;border-bottom:1px solid var(--line);background:var(--bg)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.18) 2px 3px)}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(2rem,10.4vw,5.3rem);line-height:.9;text-shadow:0 0 18px color-mix(in srgb,var(--wire) 30%,transparent)}
+.hero h1 .nw{white-space:nowrap}
+.hero h1 .nw span{color:var(--ir);text-shadow:0 0 18px color-mix(in srgb,var(--ir) 40%,transparent)}
 .hero .flow{gap:1.4rem}
-.tags{display:flex;flex-wrap:wrap;gap:.5rem}
-.tag{font:500 .78rem/1 var(--f-mono);border:1px solid var(--line);border-radius:999px;padding:.45rem .7rem;color:var(--muted);background:var(--bg)}
+.hero .eyebrow,.hero h1,.hero .lede,.hero .tags,.hero .pulse-cap{width:100%;max-width:var(--col);margin-inline:auto}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem 1rem}
+.tag{font:400 1.15rem/1.2 var(--f-pixel);color:var(--ink)}
+.tag::before{content:"[";color:var(--wire);margin-right:.15em}
+.tag::after{content:"]";color:var(--wire);margin-left:.15em}
 .pulse{margin-top:1rem;overflow-x:auto;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding-block:.75rem}
-.pulse svg{display:block;min-width:56rem;width:100%;height:auto}
+.pulse svg{display:block;min-width:56rem;width:100%;height:auto;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ir) 45%,transparent))}
 .pulse-cap{font:400 .78rem/1.4 var(--f-mono);color:var(--muted);margin-top:.5rem}
 .swap{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:center;margin-top:2rem}
 .swap>*{min-width:0}
-.swap .arrow{font:800 2.2rem/1 var(--f-display);color:var(--ir)}
+.swap .arrow{font:400 3rem/1 var(--f-pixel);color:var(--ir)}
 .swap-l{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 @media (max-width:720px){.swap{grid-template-columns:1fr}.swap .arrow{transform:rotate(90deg);justify-self:center}}
 
 /* photos */
-figure{margin:0;display:grid;gap:.5rem;min-width:0}
+figure{margin:0;display:grid;gap:.55rem;min-width:0}
 figcaption{font-size:.86rem;color:var(--muted);line-height:1.45}
 figcaption b{color:var(--ink);font-weight:600}
-.ph{aspect-ratio:var(--ar,4/3);max-width:100%;border-radius:var(--r);overflow:hidden;background:var(--soft)}
+.ph{aspect-ratio:var(--ar,4/3);max-width:100%;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
 .ph img{width:100%;height:100%;object-fit:cover}
-.ph.slot{border:1.5px dashed color-mix(in srgb,var(--muted) 55%,transparent);display:grid;place-items:center;text-align:center;padding:1rem;
+.ph.slot{border:1.5px dashed color-mix(in srgb,var(--muted) 55%,transparent);display:grid;place-items:center;text-align:center;padding:1rem;box-shadow:none;
   background:repeating-linear-gradient(135deg,transparent 0 10px,color-mix(in srgb,var(--line) 45%,transparent) 10px 11px),var(--soft)}
 .ph.slot span{font:500 .78rem/1.4 var(--f-mono);color:var(--muted);max-width:18rem}
 .ph.slot span b{display:block;color:var(--ink);font-weight:500;margin-bottom:.25rem}
@@ -101,52 +119,53 @@ figcaption b{color:var(--ink);font-weight:600}
 
 /* sections */
 section.ch{padding-block:clamp(3rem,8vw,5.5rem);border-bottom:1px solid var(--line)}
-section.ch:nth-of-type(even){background:var(--paper)}
-.ch-head{display:grid;gap:.8rem;margin-bottom:2rem}
-.num{font:500 .8rem/1 var(--f-mono);color:var(--muted)}
-.num b{color:var(--ir);font-weight:500}
+section.ch:nth-of-type(even){background:color-mix(in srgb,var(--paper) 88%,transparent)}
+.ch-head{display:grid;gap:.7rem;margin-bottom:2rem}
+.num{font:400 1.25rem/1 var(--f-pixel);color:var(--muted);letter-spacing:.04em}
+.num b{color:var(--ir);font-weight:400}
 
 /* before/after chain */
 .chain{display:grid;gap:.9rem}
 .chain-row{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font:500 .85rem/1.2 var(--f-mono)}
-.chain-row .lbl{width:4.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:.45rem .6rem}
+.chain-row .lbl{width:4.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font:400 1.1rem/1 var(--f-pixel)}
+.chip{border:1px solid var(--line);background:var(--bg);padding:.45rem .6rem}
 .chip.hot{border-color:var(--ir);color:var(--ir);background:var(--ir-soft)}
 .chip.gone{text-decoration:line-through;text-decoration-color:var(--ir);color:var(--muted)}
-.chain-row .to{color:var(--muted)}
+.chain-row .to{color:var(--wire)}
 
 /* tables */
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
 table{border-collapse:collapse;width:100%;font-size:.95rem;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-th{font:500 .72rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+th{font:400 1.1rem/1.1 var(--f-pixel);letter-spacing:.05em;text-transform:uppercase;color:var(--wire);background:var(--soft)}
 td.k{font-weight:600;white-space:nowrap}
-.dot{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;vertical-align:-.1rem;margin-right:.4rem;border:1px solid var(--line)}
+.dot{display:inline-block;width:.8rem;height:.8rem;vertical-align:-.1rem;margin-right:.4rem;border:1px solid var(--line)}
 
 /* device cards */
 .devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1.25rem}
-.dev{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1.25rem;display:grid;gap:1rem;align-content:start}
+.dev{background:var(--paper);border:1px solid var(--line);padding:1.25rem;display:grid;gap:1rem;align-content:start}
 .dev svg{width:100%;height:auto}
 .dev dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0;font-size:.92rem}
-.dev dt{font:500 .74rem/1.6 var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dev dt{font:400 1.05rem/1.4 var(--f-pixel);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .dev dd{margin:0}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem 1.5rem}
 .why div{display:grid;gap:.3rem;border-top:2px solid var(--ir);padding-top:.7rem}
-.why b{font-family:var(--f-display);font-stretch:85%;font-size:1.1rem}
+.why b{font:400 1.45rem/1 var(--f-pixel)}
 .why p{font-size:.95rem;color:var(--muted)}
 
 /* architecture infographic */
-.arch{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,3vw,2rem);display:grid;gap:1.75rem}
+.arch{background:var(--paper);border:1px solid var(--line);padding:clamp(1rem,3vw,2rem);display:grid;gap:1.75rem}
 .lane{display:grid;grid-template-columns:minmax(0,1fr) 5rem minmax(0,1fr) 5rem minmax(0,1.3fr) 5rem minmax(0,1fr) 5rem minmax(0,1fr);align-items:stretch;gap:0}
-.node{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.9rem;display:grid;gap:.5rem;align-content:start;min-width:0}
-.node.core{border-color:var(--ir);box-shadow:0 0 0 4px var(--ir-soft)}
-.node .ic{width:2rem;height:2rem;color:var(--ink)}
-.node h4{margin:0;font:700 1rem/1.15 var(--f-display);font-stretch:85%}
-.node .sub{font:500 .7rem/1.3 var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.node{background:var(--bg);border:1px solid var(--line);padding:.9rem;display:grid;gap:.5rem;align-content:start;min-width:0}
+.node.core{border-color:var(--ir)}
+.node .ic{width:2rem;height:2rem;color:var(--wire)}
+.node.core .ic{color:var(--ir)}
+.node h4{margin:0;font:400 1.45rem/1 var(--f-pixel)}
+.node .sub{font:400 1rem/1.2 var(--f-pixel);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .node ul{margin:0;padding:0;list-style:none;display:grid;gap:.3rem;font-size:.82rem;line-height:1.35}
 .node ul li{padding-left:.8rem;position:relative}
-.node ul li::before{content:"";position:absolute;left:0;top:.5em;width:.35rem;height:1px;background:var(--muted)}
+.node ul li::before{content:"";position:absolute;left:0;top:.45em;width:.3rem;height:.3rem;background:var(--muted)}
 .link{display:grid;align-content:center;justify-items:center;gap:.3rem;padding:0 .3rem;min-width:0;text-align:center}
 .link .wire{width:100%;height:2px;background:repeating-linear-gradient(90deg,var(--wire) 0 6px,transparent 6px 10px);position:relative}
 .link .wire::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left-color:var(--wire);border-right:0}
@@ -163,76 +182,78 @@ td.k{font-weight:600;white-space:nowrap}
   .link.ir .wire::after{border-top-color:var(--ir)}
 }
 .rail{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font:500 .78rem/1.3 var(--f-mono);border-top:1px dashed var(--line);padding-top:1.1rem}
-.rail .lbl{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;margin-right:.4rem}
-.rail .v{border:1px solid var(--line);border-radius:6px;padding:.35rem .55rem;background:var(--bg)}
+.rail .lbl{color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font:400 1.05rem/1 var(--f-pixel);margin-right:.4rem}
+.rail .v{border:1px solid var(--line);padding:.35rem .55rem;background:var(--bg)}
 .rail .v.hot{border-color:var(--g-red)}
-.rail .to{color:var(--muted)}
+.rail .to{color:var(--wire)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.75rem;counter-reset:s}
-.steps div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.75rem .8rem;font-size:.85rem;line-height:1.45}
-.steps div::before{content:"T+" attr(data-t);display:block;margin-bottom:.35rem;font:500 .7rem/1 var(--f-mono);color:var(--ir)}
+.steps div{background:var(--bg);border:1px solid var(--line);padding:.75rem .8rem;font-size:.85rem;line-height:1.45}
+.steps div::before{content:"T+" attr(data-t);display:block;margin-bottom:.35rem;font:400 1.15rem/1 var(--f-pixel);color:var(--ir)}
 .frame{display:grid;gap:.6rem}
 .frame-svg{overflow-x:auto}
 .frame-svg svg{display:block;min-width:52rem;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font:400 .76rem/1.4 var(--f-mono);color:var(--muted)}
-.legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:2px;margin-right:.35rem;vertical-align:-.1rem}
+.legend i{display:inline-block;width:.75rem;height:.75rem;margin-right:.35rem;vertical-align:-.1rem}
 
 /* build steps */
 .build{display:grid;gap:2.75rem;counter-reset:b}
-.step{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:0 1rem}
-.step>.n{font:800 2rem/1 var(--f-display);font-stretch:75%;color:var(--ir);padding-top:.1rem}
+.step{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:0 1rem}
+.step>.n{font:400 2.8rem/.8 var(--f-pixel);color:var(--ir);padding-top:.15rem}
+.step>.n::before{content:"0";color:var(--line)}
 .step>.flow{min-width:0}
-@media (max-width:600px){.step{grid-template-columns:1.5rem minmax(0,1fr);gap:0 .6rem}.step>.n{font-size:1.5rem}}
-.alt{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:1.1rem 1.2rem;display:grid;gap:.75rem}
-.alt .opt{font:500 .72rem/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--wire)}
-.note{border-left:3px solid var(--wire);background:var(--wire-soft);padding:.8rem 1rem;border-radius:0 8px 8px 0;font-size:.94rem}
+@media (max-width:600px){.step{grid-template-columns:2rem minmax(0,1fr);gap:0 .6rem}.step>.n{font-size:2rem}}
+.alt{border:1px solid var(--line);background:var(--paper);padding:1.1rem 1.2rem;display:grid;gap:.75rem}
+.alt .opt{font:400 1.1rem/1 var(--f-pixel);letter-spacing:.06em;text-transform:uppercase;color:var(--wire)}
+.note{border-left:3px solid var(--wire);background:var(--wire-soft);padding:.8rem 1rem;font-size:.94rem}
 .note.warn{border-left-color:var(--ir);background:var(--ir-soft)}
-pre{margin:0;background:#0f171c;color:#dfe8ea;border-radius:var(--r);padding:1rem 1.1rem;overflow-x:auto;font:400 .82rem/1.6 var(--f-mono);tab-size:2}
-pre .c{color:#7f939b}
-:root[data-theme="dark"] pre{background:#0a0f12}
+pre{margin:0;background:#0d0f12;color:#cfd7e0;border:1px solid var(--line);padding:1rem 1.1rem;overflow-x:auto;font:400 .82rem/1.6 var(--f-mono);tab-size:2}
+pre .c{color:#6b7787}
 pre.term{white-space:pre;font-size:.76rem}
-pre.term .ok{color:#7ee2a8;font-weight:500}
+pre.term .ok{color:var(--wire);font-weight:500}
 .script{display:grid;gap:.6rem}
 .script-bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
 .script pre{max-height:14rem;white-space:pre-wrap;word-break:break-all}
-button.btn{font:500 .85rem/1 var(--f-body);background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:.65rem 1rem;cursor:pointer}
+button.btn{font:400 1.2rem/1 var(--f-pixel);background:var(--wire);color:#000;border:0;padding:.55rem 1rem;cursor:pointer}
 button.btn:hover{background:var(--ir)}
 .logic{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem}
-.logic div{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;display:grid;gap:.4rem;align-content:start}
-.logic b{font-family:var(--f-display);font-stretch:85%;font-size:1.05rem}
+.logic div{background:var(--paper);border:1px solid var(--line);padding:1rem 1.1rem;display:grid;gap:.4rem;align-content:start}
+.logic b{font:400 1.45rem/1 var(--f-pixel);color:var(--ink)}
 .logic p{font-size:.92rem;color:var(--muted)}
 .logic code{font-size:.8em}
 
 /* lessons */
-.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1px;background:var(--line);border:1px solid var(--line);overflow:hidden}
 .lessons div{background:var(--paper);padding:1.2rem;display:grid;gap:.45rem;align-content:start}
-.lessons b{font-family:var(--f-display);font-stretch:85%;font-size:1.1rem;line-height:1.2}
+.lessons b{font:400 1.45rem/1.05 var(--f-pixel)}
 .lessons p{font-size:.93rem;color:var(--muted)}
 
 /* 3D embeds */
-.embed{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
+.embed{border:1px solid var(--line);overflow:hidden;background:var(--paper)}
 .embed iframe{display:block;width:100%;border:0;height:var(--h,52rem);background:var(--paper)}
 .embed-bar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;align-items:center;padding:.7rem 1rem;border-bottom:1px solid var(--line);font:500 .8rem/1.3 var(--f-mono);color:var(--muted)}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
 .feat div{display:grid;gap:.25rem}
-.feat .big{font:800 2.1rem/1 var(--f-display);font-stretch:75%;color:var(--ink)}
-.feat .big small{font-size:1rem;color:var(--muted);font-weight:600}
+.feat .big{font:400 3.2rem/.9 var(--f-pixel);color:var(--wire)}
+.feat .big small{font-size:1.4rem;color:var(--muted)}
 .feat p{font-size:.9rem;color:var(--muted)}
-.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem}
-.dl a{display:grid;gap:.2rem;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:.9rem 1rem}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.9rem}
+.dl a{display:grid;gap:.2rem;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:.9rem 1rem}
 .dl a:hover{border-color:var(--wire)}
-.dl a b{font-weight:600}
+.dl a b{font:400 1.45rem/1 var(--f-pixel)}
+.dl a b::before{content:"> ";color:var(--ir)}
 .dl a span{font:400 .78rem/1.4 var(--f-mono);color:var(--muted)}
-footer{padding-block:2.5rem 3rem;color:var(--muted);font-size:.9rem}
+footer{padding-block:2.5rem 3rem;color:var(--muted);font-size:.9rem;background:var(--bg)}
 footer .wide{display:grid;gap:.6rem}
+footer .wide::before{content:"// EOF";font:400 1.3rem/1 var(--f-pixel);color:var(--ir)}
 </style>
 <!--BODY-->
 <header class="bar gut">
   <div class="bar-in wide">
-    <a class="brand" href="#top"><i aria-hidden="true"></i>Fan Remote</a>
+    <a class="brand" href="https://www.0x0abits.com/"><span class="pr" aria-hidden="true">&gt;</span>0x0a bits</a>
     <nav class="chapters" aria-label="Chapters">
-      <a href="#before"><b>1</b>Before</a><a href="#controls"><b>2</b>Controls</a><a href="#hardware"><b>3</b>Hardware</a>
-      <a href="#architecture"><b>4</b>How it works</a><a href="#build"><b>5</b>Build</a>
-      <a href="#casing"><b>6</b>Case</a><a href="#files"><b>7</b>Files</a>
+      <a href="#before"><b>01</b>Before</a><a href="#controls"><b>02</b>Controls</a><a href="#hardware"><b>03</b>Hardware</a>
+      <a href="#architecture"><b>04</b>How it works</a><a href="#build"><b>05</b>Build</a>
+      <a href="#casing"><b>06</b>Case</a><a href="#files"><b>07</b>Files</a>
     </nav>
   </div>
 </header>
@@ -241,7 +262,7 @@ footer .wide{display:grid;gap:.6rem}
 <div class="hero gut">
   <div class="wide flow">
     <span class="eyebrow">Build log · Home automation</span>
-    <h1>HomeKit Ceiling<br>Fan <span>Remote</span></h1>
+    <h1>HomeKit<br><span class="nw">Ceiling Fan <span>Remote</span><i class="cur" aria-hidden="true"></i></span></h1>
     <p class="lede">My KDK ceiling fan and its light used to need a Raspberry Pi running Homebridge and a Broadlink RM to show up in Apple Home. Now one coin-sized M5Stack ATOM Lite with an infrared unit does the whole job, running the open-source HAA firmware. This is how I made the switch, so you can do the same.</p>
     <div class="tags"><span class="tag">ESP32-PICO-D4</span><span class="tag">HAA {{HAA_VERSION}}</span><span class="tag">IR 38 kHz · 940 nm</span><span class="tag">Apple Home + Siri</span><span class="tag">No bridge, no cloud</span><span class="tag">PLA case · Bambu Lab A1</span></div>
     <div class="pulse" aria-label="The fan's real on code as infrared pulses">{{PULSE_SVG}}</div>
@@ -260,7 +281,7 @@ footer .wide{display:grid;gap:.6rem}
 <!-- 1 -->
 <section class="ch gut" id="before">
   <div class="col">
-    <div class="ch-head"><span class="num"><b>01</b> / The old setup</span><h2>Two devices and a bridge, replaced by one board</h2></div>
+    <div class="ch-head"><span class="num"><b>0x01</b> // The old setup</span><h2>Two devices and a bridge, replaced by one board</h2></div>
     <div class="flow">
       <p>The fan is a KDK U48FP with an infrared remote. To control it from my iPhone, I had a <b>Raspberry Pi 4</b> running <b>Homebridge</b> with the <i>homebridge-broadlink-rm-pro</i> plugin, which sent the learned remote codes to a <b>Broadlink RM</b> IR blaster. It worked, but it was three things to keep alive: a small Linux computer with an SD card, a Node.js app with a plugin, and a Wi-Fi blaster.</p>
       <p>The goal was to keep every function I already used and drop the rest. The M5Stack ATOM Lite runs <a href="https://github.com/RavenSystem/esp-homekit-devices" target="_blank" rel="noopener">HAA (Home Accessory Architect)</a>, which speaks HomeKit by itself, so Apple Home talks straight to the device that sends the infrared.</p>
@@ -276,7 +297,7 @@ footer .wide{display:grid;gap:.6rem}
 <!-- 2 -->
 <section class="ch gut" id="controls">
   <div class="col">
-    <div class="ch-head"><span class="num"><b>02</b> / What it does</span><h2>Every control carried over</h2>
+    <div class="ch-head"><span class="num"><b>0x02</b> // What it does</span><h2>Every control carried over</h2>
       <p class="lede">The Home app shows the same two accessories as before. Behind them, each tap now sends the remote's codes straight from the ATOM.</p></div>
     <div class="flow">
       <div class="tbl"><table>
@@ -290,17 +311,13 @@ footer .wide{display:grid;gap:.6rem}
         </tbody></table></div>
     </div>
   </div>
-  <div class="wide" style="margin-top:2.5rem">
-    <div class="pair">
-      <div class="flow">
+  <div class="col mt">
+    <div class="phones">
         {{PHOTO name="home-fan" alt="Fan control in the Home app with the speed slider" cap="<b>Fan.</b> Slide up or down to change speed. Let go and it snaps to the nearest 10%, then the ATOM sends that speed." ar="640/1387" w="17rem" keep="1"}}
-      </div>
-      <div class="flow">
         {{PHOTO name="home-light" alt="The light button in the Home app" cap="<b>Light.</b> A push button that springs back after half a second. Each tap steps the light High → Medium → Low → Off, just like the remote." ar="640/1387" w="17rem" keep="1"}}
-      </div>
     </div>
   </div>
-  <div class="col" style="margin-top:2rem">
+  <div class="col mt">
     <div class="note"><b>Why the light is a button.</b> The fan's light key cycles through High, Medium, Low and Off, and the same code does all four. HomeKit can't know which level the light is on, so a stateless button is honest: it always shows off, and each tap is exactly one press.</div>
   </div>
 </section>
@@ -308,7 +325,7 @@ footer .wide{display:grid;gap:.6rem}
 <!-- 3 -->
 <section class="ch gut" id="hardware">
   <div class="wide">
-    <div class="ch-head col" style="margin-inline:0"><span class="num"><b>03</b> / Hardware</span><h2>Why the ATOM Lite and the Unit IR</h2>
+    <div class="ch-head col"><span class="num"><b>0x03</b> // Hardware</span><h2>Why the ATOM Lite and the Unit IR</h2>
       <p class="lede">Two small M5Stack modules joined by a Grove cable. No soldering, no breadboard, and the whole thing runs from a USB-C charger.</p></div>
     <div class="devices">
       <div class="dev">
@@ -322,12 +339,12 @@ footer .wide{display:grid;gap:.6rem}
           <dl><dt>Sends</dt><dd>940 nm IR LED driven by a transistor</dd><dt>Receives</dt><dd>IR receiver, used for learning codes</dd><dt>Range</dt><dd>Rated under 5 m, line of sight</dd><dt>Plugs in</dt><dd>Grove cable to the ATOM</dd></dl></div>
       </div>
     </div>
-    <div style="max-width:40rem;margin:1.5rem auto 0">
+    <p class="muted" style="margin-top:.9rem;font-size:.85rem;text-align:center">Both drawn to the same scale from M5Stack's published dimensions. Product names belong to M5Stack.</p>
+    <div class="mt" style="max-width:40rem;margin-inline:auto">
       {{PHOTO name="hardware" alt="The ATOM Lite, the Unit IR and the Grove cable" cap="The real thing: the ATOM Lite, the Unit IR and the Grove cable that joins them." ar="4/3"}}
     </div>
-    <p class="muted" style="margin-top:.9rem;font-size:.85rem">Both drawn to the same scale from M5Stack's published dimensions. Product names belong to M5Stack.</p>
   </div>
-  <div class="col" style="margin-top:2.5rem">
+  <div class="col mt">
     <div class="flow">
       <h3>What made them the right pick</h3>
       <div class="why">
@@ -345,7 +362,7 @@ footer .wide{display:grid;gap:.6rem}
 <!-- 4 -->
 <section class="ch gut" id="architecture">
   <div class="wide">
-    <div class="ch-head col" style="margin-inline:0"><span class="num"><b>04</b> / How it works</span><h2>From a tap to the fan in under a second</h2>
+    <div class="ch-head col"><span class="num"><b>0x04</b> // How it works</span><h2>From a tap to the fan in under a second</h2>
       <p class="lede">The whole system on one page: what each part does, how they connect, and what the infrared actually looks like.</p></div>
     <div class="arch">
       <div class="lane">
@@ -404,7 +421,7 @@ footer .wide{display:grid;gap:.6rem}
 <!-- 5 -->
 <section class="ch gut" id="build">
   <div class="col">
-    <div class="ch-head"><span class="num"><b>05</b> / Build steps</span><h2>From a blank ATOM to Apple Home</h2>
+    <div class="ch-head"><span class="num"><b>0x05</b> // Build steps</span><h2>From a blank ATOM to Apple Home</h2>
       <p class="lede">You need the two modules, a USB-C data cable, a computer with Python, and a phone on the same Wi-Fi.</p></div>
     <div class="build">
 
@@ -517,19 +534,19 @@ Hard resetting via RTS pin...</pre>
 <!-- 6 -->
 <section class="ch gut" id="casing">
   <div class="col">
-    <div class="ch-head"><span class="num"><b>06</b> / The case</span><h2>A fixed-angle case that hides every wire</h2>
+    <div class="ch-head"><span class="num"><b>0x06</b> // The case</span><h2>A fixed-angle case that hides every wire</h2>
       <p class="lede">The last job was a home for the two modules. From the shelf it sits on, the IR has to point up at the fan's receiver at 40°, which I measured. I wanted the case low, with no moving parts, and with the Grove cable completely hidden, spare length and all.</p></div>
     <div class="flow">
       <p>Here are five of the ten designs I modelled. All of them hold the Unit IR at a fixed 40°, all are about 25 mm tall, and all fold the whole 200 mm flat Grove ribbon away inside. Pick one to turn it around, see through it or pull it apart.</p>
     </div>
   </div>
-  <div class="wide" style="margin-top:1.75rem">
+  <div class="wide mt">
     <div class="embed">
       <div class="embed-bar"><span>5 fixed-40° designs · drag to rotate · pick a card to switch</span><a href="fixed40/" target="_blank" rel="noopener">Open full screen ↗</a></div>
       <iframe src="fixed40/embed.html" title="Interactive 3D view of the ten fixed-angle designs" loading="lazy" scrolling="no" data-autoh style="--h:60rem"></iframe>
     </div>
   </div>
-  <div class="col" style="margin-top:2.5rem">
+  <div class="col mt">
     <div class="flow">
       <p>Before printing, a simulation checked every part twice: once at nominal sizes, and once with a 5.4 mm ribbon and both modules 0.15 mm oversize. It checked that the ribbon fits with 1.5 mm to spare and can't be seen from any of 42 directions, that the IR beam is clear and the walls are at least 1.5 mm, that each assembly step works and both modules are held, and that every part prints without supports.</p>
       <div class="feat">
@@ -540,20 +557,20 @@ Hard resetting via RTS pin...</pre>
       </div>
     </div>
   </div>
-  <div class="wide" style="margin-top:2.5rem">
+  <div class="wide mt">
     <div class="pair">
       {{PHOTO name="case-1" alt="The three printed parts: body, base plate and two-hole bezel" cap="The three parts: body, base plate and the two-hole bezel." ar="3/4"}}
       {{PHOTO name="case-2" alt="Inside the case: the ATOM in place and the Grove cable folding away" cap="Inside: the ATOM in place, the Grove cable folding away." ar="3/4"}}
       {{PHOTO name="case-3" alt="The closed case from behind, showing the USB-C opening" cap="From the back: the USB-C opening, the only way in." ar="3/4"}}
     </div>
   </div>
-  <div class="wide" style="margin-top:2.5rem">
+  <div class="wide mt">
     <div class="embed">
       <div class="embed-bar"><span>Ridge, the final case · see through it, pull the parts apart, show the IR beam</span><a href="ridge/" target="_blank" rel="noopener">Open full screen ↗</a></div>
       <iframe src="ridge/embed.html" title="Interactive 3D model of the Ridge case" loading="lazy" scrolling="no" data-autoh style="--h:40rem"></iframe>
     </div>
   </div>
-  <div class="col" style="margin-top:2rem">
+  <div class="col mt">
     <div class="flow">
       <h3>Print it yourself</h3>
       <ul class="clean">
@@ -572,7 +589,7 @@ Hard resetting via RTS pin...</pre>
 <!-- 7 -->
 <section class="ch gut" id="files">
   <div class="col">
-    <div class="ch-head"><span class="num"><b>07</b> / Files</span><h2>Everything used in this build</h2></div>
+    <div class="ch-head"><span class="num"><b>0x07</b> // Files</span><h2>Everything used in this build</h2></div>
     <div class="flow">
       <p>Everything is in one GitHub repository: the HAA script, the scripts that converted and checked the codes, and the case's model, simulation and STLs.</p>
       <div class="dl">

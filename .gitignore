@@ -20,3 +20,5 @@ housing/viewer/parts/
 # Website build output (run: python site/build_site.py)
 site/public/
 site/artifact_page.html
+# local Claude Code settings (paths contain the Windows account name)
+.claude/
