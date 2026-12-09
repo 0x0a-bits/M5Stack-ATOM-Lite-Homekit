@@ -2,12 +2,12 @@
 
 Parts (all PLA, Bambu Lab A1):
   body        one piece, printed standing on its flat bottom
-  base plate  2 mm plate with 4 friction pegs that press into the body
-  bezel       thin frame that snaps into the top and holds the Unit IR by the edges of its face
+  base plate  slide-on plate: side rails hook over the body's lips, a front stop and a finger latch hold it
+  bezel       closed cover that presses into the top on 4 crush ribs; two 6 mm holes expose only the IR beam
 
 Assembly: Unit IR (ribbon plugged in) drops into its pocket from the top, bezel presses in over it. Turn the
 body over: lay the ribbon (two flat folds, then the 5-layer zig-zag), plug it into the ATOM, put the ATOM in
-from below against its two stops, press the base plate on. USB-C plugs in through the back.
+from below against its two stops, slide the base plate on until it latches. USB-C plugs in through the back.
 
 Runs: 1 nominal (ribbon 5.0 x 1.25), 2 worst case (ribbon 5.4 x 1.4, ATOM and Unit IR 0.15 mm bigger).
 Exports STLs only if both runs pass.

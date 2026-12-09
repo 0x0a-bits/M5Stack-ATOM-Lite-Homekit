@@ -5,8 +5,8 @@ Control a KDK ceiling fan and its light from Apple Home with an **M5Stack ATOM L
 This replaces the earlier Homebridge + Broadlink RM setup: the ATOM pairs with HomeKit directly, so no
 Raspberry Pi or bridge is needed.
 
-The repo also has a 3D-printed housing for the ATOM and the Unit IR (PLA, Bambu Lab A1), with a
-tilting IR lid and a hidden Grove cable.
+The repo also has a 3D-printed case for the ATOM and the Unit IR (PLA, Bambu Lab A1): "Ridge", which
+holds the IR unit at a fixed 40° tilt and hides the flat Grove ribbon cable inside.
 
 ## What's here
 
@@ -21,7 +21,8 @@ tilting IR lid and a hidden Grove cable.
 | `capture_logger.py` | Records HAA logs from USB serial and the UDP network log into one file. |
 | `ping_monitor.py` | Pings the ATOM and logs any outages. |
 | `docs/` | The setup and how-it-works page (`ceiling-fan-homekit.html`), built by `build_page.py` from `page_template.html`. |
-| `housing/` | The printed housing. See below. |
+| `housing/` | The printed case. See below. |
+| `site/` | Source of the build-log web page (`template.html`, photos, `build_site.py`). |
 | `config.example.json` | The Homebridge config with the PIN, bridge username, MAC and IP addresses removed. |
 
 ## Hardware
@@ -50,7 +51,26 @@ copy config.example.json config.json      # then paste in your own Homebridge co
 `config.json` is git-ignored because a real Homebridge config holds the bridge PIN and username.
 Never commit the Homebridge PIN, the bridge username, your Wi-Fi password or the HomeKit setup code.
 
-## Housing (design A, "Flip-Lid")
+## Case ("Ridge", fixed 40°)
+
+- `housing/fixed40/a40_print.py` builds the three parts (body, slide-on base plate, two-hole bezel), runs the
+  simulation twice (nominal and worst case) and exports the STLs to `housing/fixed40/stl/` only if both runs
+  pass. It checks the IR beam, that no cable shows, room for the full 200 mm flat ribbon, the slide-on rails,
+  assembly order and printability.
+- `housing/fixed40/R40_print_guide.md`: print settings (Bambu Studio) and assembly steps.
+- `housing/fixed40/stl/`: ready-to-print STLs.
+- `housing/fixed40/ribbon_route.py`: lays the flat ribbon (flat bends, limited twist, folded spare).
+- `housing/fixed40/fixed_concepts.py` and `fixed-40-cases.html`: the ten fixed-40° designs Ridge was picked from.
+- `housing/fixed40/a40_print_v1_pegs.py`, `a40_print_v2_tight_rails.py`: earlier versions that broke in testing.
+
+```
+.venv\Scripts\python housing\fixed40\a40_print.py
+.venv\Scripts\python housing\fixed40\export_a40.py
+```
+
+## Earlier case (design A, "Flip-Lid", tilting lid)
+
+Replaced by Ridge because the hinge was too flimsy. Kept for reference.
 
 - `housing/a_print.py` builds every printable part, runs the full simulation twice (nominal and worst
   case), and exports the STLs to `housing/stl/` only if both runs pass. The simulation covers tilt and

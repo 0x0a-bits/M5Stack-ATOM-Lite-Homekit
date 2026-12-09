@@ -189,6 +189,8 @@ td.k{font-weight:600;white-space:nowrap}
 pre{margin:0;background:#0f171c;color:#dfe8ea;border-radius:var(--r);padding:1rem 1.1rem;overflow-x:auto;font:400 .82rem/1.6 var(--f-mono);tab-size:2}
 pre .c{color:#7f939b}
 :root[data-theme="dark"] pre{background:#0a0f12}
+pre.term{white-space:pre;font-size:.76rem}
+pre.term .ok{color:#7ee2a8;font-weight:500}
 .script{display:grid;gap:.6rem}
 .script-bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
 .script pre{max-height:14rem;white-space:pre-wrap;word-break:break-all}
@@ -263,7 +265,7 @@ footer .wide{display:grid;gap:.6rem}
       <p>The fan is a KDK U48FP with an infrared remote. To control it from my iPhone, I had a <b>Raspberry Pi 4</b> running <b>Homebridge</b> with the <i>homebridge-broadlink-rm-pro</i> plugin, which sent the learned remote codes to a <b>Broadlink RM</b> IR blaster. It worked, but it was three things to keep alive: a small Linux computer with an SD card, a Node.js app with a plugin, and a Wi-Fi blaster.</p>
       <p>The goal was to keep every function I already used and drop the rest. The M5Stack ATOM Lite runs <a href="https://github.com/RavenSystem/esp-homekit-devices" target="_blank" rel="noopener">HAA (Home Accessory Architect)</a>, which speaks HomeKit by itself, so Apple Home talks straight to the device that sends the infrared.</p>
       <div class="chain" aria-label="Before and after signal path">
-        <div class="chain-row"><span class="lbl">Before</span><span class="chip">iPhone</span><span class="to">→</span><span class="chip gone">Raspberry Pi 4 · Homebridge</span><span class="to">→</span><span class="chip gone">Broadlink RM</span><span class="to">→</span><span class="chip">Fan</span></div>
+        <div class="chain-row"><span class="lbl">Before</span><span class="chip">iPhone</span><span class="to">→</span><span class="chip">Raspberry Pi 4 · Homebridge</span><span class="to">→</span><span class="chip">Broadlink RM</span><span class="to">→</span><span class="chip">Fan</span></div>
         <div class="chain-row"><span class="lbl">After</span><span class="chip">iPhone</span><span class="to">→</span><span class="chip hot">ATOM Lite + Unit IR · HAA</span><span class="to">→</span><span class="chip">Fan</span></div>
       </div>
       <p class="muted">The Pi and the Broadlink are retired. Everything below runs on the ATOM alone, on the local network.</p>
@@ -291,10 +293,10 @@ footer .wide{display:grid;gap:.6rem}
   <div class="wide" style="margin-top:2.5rem">
     <div class="pair">
       <div class="flow">
-        {{PHOTO name="home-fan" alt="Fan control in the Home app with the speed slider" cap="<b>Fan.</b> Slide up or down to change speed. Let go and it snaps to the nearest 10%, then the ATOM sends that speed." ar="9/16" keep="1"}}
+        {{PHOTO name="home-fan" alt="Fan control in the Home app with the speed slider" cap="<b>Fan.</b> Slide up or down to change speed. Let go and it snaps to the nearest 10%, then the ATOM sends that speed." ar="640/1387" w="17rem" keep="1"}}
       </div>
       <div class="flow">
-        {{PHOTO name="home-light" alt="The light button in the Home app" cap="<b>Light.</b> A push button that springs back after half a second. Each tap steps the light High → Medium → Low → Off, just like the remote." ar="9/16" keep="1"}}
+        {{PHOTO name="home-light" alt="The light button in the Home app" cap="<b>Light.</b> A push button that springs back after half a second. Each tap steps the light High → Medium → Low → Off, just like the remote." ar="640/1387" w="17rem" keep="1"}}
       </div>
     </div>
   </div>
@@ -319,6 +321,9 @@ footer .wide{display:grid;gap:.6rem}
         <div class="flow" style="gap:.6rem"><h3>M5Stack Unit IR</h3>
           <dl><dt>Sends</dt><dd>940 nm IR LED driven by a transistor</dd><dt>Receives</dt><dd>IR receiver, used for learning codes</dd><dt>Range</dt><dd>Rated under 5 m, line of sight</dd><dt>Plugs in</dt><dd>Grove cable to the ATOM</dd></dl></div>
       </div>
+    </div>
+    <div style="max-width:40rem;margin:1.5rem auto 0">
+      {{PHOTO name="hardware" alt="The ATOM Lite, the Unit IR and the Grove cable" cap="The real thing: the ATOM Lite, the Unit IR and the Grove cable that joins them." ar="4/3"}}
     </div>
     <p class="muted" style="margin-top:.9rem;font-size:.85rem">Both drawn to the same scale from M5Stack's published dimensions. Product names belong to M5Stack.</p>
   </div>
@@ -359,7 +364,7 @@ footer .wide{display:grid;gap:.6rem}
         <div class="node core">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
           <span class="sub">Brain · HAA {{HAA_VERSION}}</span><h4>ATOM Lite (ESP32)</h4>
-          <ul><li>Fan service: 0–100%, snaps to tens</li><li>Switch service: 0.5 s push button</li><li>Sends codes in order, never two at once</li><li>Modem sleep off, ARP every 3 s</li><li>Sends nothing on boot</li></ul>
+          <ul><li>Fan service: 0–100%, snaps to tens</li><li>Switch service: 0.5 s push button</li><li>One IR code per change</li><li>Modem sleep off, ARP every 3 s</li><li>Sends nothing on boot</li></ul>
         </div>
         <div class="link"><div class="wire"></div><span><b>Grove</b>G26 drives the LED · 5 V</span></div>
         <div class="node">
@@ -381,8 +386,8 @@ footer .wide{display:grid;gap:.6rem}
           <div data-t="0 ms">You let go of the slider at <b>47%</b>.</div>
           <div data-t="~50 ms">HomeKit writes the new speed to the ATOM over Wi-Fi.</div>
           <div data-t="~60 ms">HAA snaps 47% to <b>50%</b> and updates the slider.</div>
-          <div data-t="~70 ms">The Unit IR sends <b>on</b>, twice, 30 ms apart.</div>
-          <div data-t="~{{T_SPEED}} ms">Then the <b>50%</b> speed code, twice. The fan beeps.</div>
+          <div data-t="~70 ms">The Unit IR sends one code, <b>on at speed 5</b>: three frames, 30 ms apart.</div>
+          <div data-t="~{{T_SPEED}} ms">The fan beeps once and runs at 50%.</div>
         </div>
         <p class="muted" style="font-size:.85rem">Times are approximate. Network delay varies; the infrared part is exact.</p>
       </div>
@@ -390,7 +395,7 @@ footer .wide{display:grid;gap:.6rem}
         <h3>Anatomy of one IR frame</h3>
         <div class="frame-svg">{{FRAME_SVG}}</div>
         <div class="legend"><span><i style="background:var(--ink)"></i>Header 3500 µs mark, 1735 µs space</span><span><i style="background:var(--muted)"></i>Bit 0: 455 µs mark, 425 µs space</span><span><i style="background:var(--muted)"></i>Bit 1: 455 µs mark, 1280 µs space</span><span><i style="background:var(--wire)"></i>Byte 6: fan speed</span><span><i style="background:var(--ir)"></i>Byte 14: checksum</span></div>
-        <p class="muted" style="font-size:.9rem">Every code from the remote has the same shape: 15 bytes after the header. Byte 6 holds the speed (0x21–0x29), and the last byte is a checksum: the XOR of bytes 0–13, XOR 0x22. Each bar is one burst of 38 kHz light.</p>
+        <p class="muted" style="font-size:.9rem">Every code from the remote has the same shape: 15 bytes after the header. Byte 6 holds the speed (0x21–0x29), in every code, even on and off. The last byte is a checksum: the XOR of bytes 0–13, XOR 0x22. Each bar is one burst of 38 kHz light.</p>
       </div>
     </div>
   </div>
@@ -419,14 +424,25 @@ python -m esptool --port COM5 -b 115200 read-flash 0 0x400000 atom_backup.bin
 python -m esptool --port COM5 erase-flash
 python -m esptool --port COM5 -b 115200 --before default-reset --after hard-reset write-flash -fs 2MB -fm dio 0x0 fullhaaboot_esp32.bin</pre>
         <p class="muted">The HAA wiki uses 460800 baud, but this ATOM's USB-serial chip dropped bytes at that speed, so I used 115200. Long reads also failed now and then; reading the backup in 256 KB pieces with retries fixed it. esptool checks the write against a hash computed on the chip.</p>
-        {{PHOTO name="esptool" alt="esptool finishing with Hash of data verified" cap="esptool finishing with “Hash of data verified”." ar="16/9"}}
+        <figure>
+<pre class="term"><span class="c"># the last lines of flashing this ATOM (21 Nov 2026)</span>
+Writing at 0x000c91eb ============================    93.9% 448.00kB/477.16kB [42s]
+Writing at 0x000ce401 =============================   97.2% 464.00kB/477.16kB [43s]
+Writing at 0x000d2cb0 ============================== 100.0% 477.16kB/477.16kB [45s]
+Wrote 863408 bytes (488612 compressed) at 0x00000000 in 45.2 seconds (152.9 kbit/s).
+Verifying written data...
+<b class="ok">Hash of data verified.</b>
+
+Hard resetting via RTS pin...</pre>
+          <figcaption>What a good flash looks like: esptool ends with <b>“Hash of data verified.”</b>, then resets the ATOM, which starts its HAA setup access point.</figcaption>
+        </figure>
       </div></div>
 
       <div class="step"><span class="n">3</span><div class="flow">
         <h3>Connect it to Wi-Fi</h3>
         <p>After flashing, the ATOM starts its own access point named <code>HAA-</code> plus the end of its MAC address. Join it from your phone and open <code>http://192.168.4.1:4567</code>. Pick your 2.4 GHz network, set the SPI flash mode to <b>DIO</b>, and save. It then downloads the rest of HAA by itself, which takes about 10 minutes.</p>
         <p class="muted">Your Wi-Fi password is stored on the ATOM. It is never part of the HAA script below.</p>
-        {{PHOTO name="haa-setup" alt="HAA setup page on a phone" cap="HAA's setup page. You'll come back here to paste the script." ar="9/16" w="18rem"}}
+        {{PHOTO name="haa-setup" alt="HAA setup page with the script box, options and Save button" cap="HAA's setup page. You'll come back here to paste the script; leave the tick boxes as they are." ar="1239/1063" w="36rem"}}
       </div></div>
 
       <div class="step"><span class="n">4</span><div class="flow">
@@ -439,6 +455,7 @@ python -m esptool --port COM5 -b 115200 --before default-reset --after hard-rese
           <ul class="clean">
             <li>One Broadlink unit is 8192/269 ≈ <b>30.45 µs</b>. python-broadlink's 32.84 µs is about 7% too long (python-broadlink issue #839).</li>
             <li>The whole protocol fits in one HAA string: <code>HjDOAHABAHCGAH</code>.</li>
+            <li>The remote sends its whole state with every press, like an air-con remote: byte 6 is the fan speed even in the on and off codes. With the checksum rule known, new codes can be made, so <code>build_haa_config.py</code> builds an "on at speed N" code for every speed from the learned on code.</li>
             <li><code>verify_config.py</code> decodes every HAA command again and checks it bit for bit against the Broadlink original.</li>
           </ul>
           <p class="muted">Only the <code>data</code> entries of the config are read. The bridge PIN and username are never touched, so you can share the result safely.</p>
@@ -468,13 +485,10 @@ python -m esptool --port COM5 -b 115200 --before default-reset --after hard-rese
         </div>
         <p>What makes it work well:</p>
         <div class="logic">
-          <div><b>One list, sent in order</b><p>HAA has no send queue: separate actions fire at the same moment and the codes collide in the air. Codes listed inside one action go out one after another, so each speed sends <i>on</i> then the speed in a single list.</p></div>
-          <div><b>A slider that snaps to tens</b><p><code>"e":100</code> gives a true 0–100% slider. Every value that isn't a multiple of ten sends no IR. It just moves the slider to the nearest ten, and that value sends the code.</p></div>
-          <div><b>No separate “on” action</b><p>The speed entry already sends <i>on</i>. A separate one would fire at the same time as the speed code and collide with it.</p></div>
-          <div><b>The light as a push button</b><p>A switch with <code>"i":0.5</code> turns itself off after half a second, sending one press of the light key per tap.</p></div>
-          <div><b>Nothing on boot</b><p><code>"xa":0</code> stops HAA running actions at power-up, so a power cut won't toggle the light. <code>"s":5</code> keeps the last state.</p></div>
-          <div><b>Steady Wi-Fi</b><p><code>"d":0</code> turns modem sleep off and <code>"e":3</code> sends an ARP every 3 s. Logging stays off (<code>"o":0</code>). Together they stopped the 20-second dropouts.</p></div>
-          <div><b>Protocol codes, not RAW</b><p>Each command is a short protocol code (<code>"c"</code>) sent twice, 30 ms apart (<code>"r":2</code>, <code>"d":30</code>), exactly like the remote.</p></div>
+          <div><b>One code per speed change</b><p>The fan's remote sends its whole state with every press: byte 6 of every code is the fan speed, even in the on and off codes. So each speed is one code, the learned <i>on</i> code with its speed byte changed and the checksum recomputed. Sending <i>on</i> and then a speed code doesn't work: the <i>on</i> code carries its own speed, and the fan ignores the code right behind it.</p></div>
+          <div><b>A light without a state</b><p>The light key cycles High, Medium, Low, Off, so HomeKit can't know which level it's on. A switch with <code>"i":0.5</code> springs back after half a second, so each tap is exactly one press of the remote's key.</p></div>
+          <div><b>Nothing on boot</b><p><code>"xa":0</code> stops HAA running actions at power-up, so a power cut won't toggle the light or switch the fan. <code>"s":5</code> keeps the last state for the Home app.</p></div>
+          <div><b>Steady Wi-Fi</b><p><code>"d":0</code> turns Wi-Fi modem sleep off and <code>"e":3</code> sends an ARP every 3 s. With debug logging off too (<code>"o":0</code>), the 20-second dropouts after fan commands stopped.</p></div>
         </div>
       </div></div>
 
@@ -488,13 +502,13 @@ python -m esptool --port COM5 -b 115200 --before default-reset --after hard-rese
         <h3>Pair it in Apple Home</h3>
         <p>Add an accessory in the Home app with the QR code or setup code from the <a href="https://github.com/RavenSystem/esp-homekit-devices/wiki/Installation" target="_blank" rel="noopener">HAA Installation wiki</a> (HomeKit setup section). The fan and the light appear as two accessories.</p>
         <p class="muted">If you change the slider range or the number of accessories later, re-pair: in Setup Mode tick <b>Reset HomeKit ID</b>, save, and add it again. Removing it in the Home app alone doesn't unpair the ATOM.</p>
-        {{PHOTO name="home-pair" alt="Adding the accessory in the Home app" cap="Adding the ATOM in the Home app." ar="9/16" w="18rem"}}
+        {{PHOTO name="home-pair" alt="The Home app's Add Accessory screen" cap="Adding the ATOM in the Home app (camera view blurred: it showed the setup code)." ar="760/977" w="22rem"}}
       </div></div>
 
       <div class="step"><span class="n">8</span><div class="flow">
         <h3>Test, then place it</h3>
-        <p>Try every speed, off, and the light from the Home app and from Siri. Then put the ATOM on a wall charger close to the fan with a clear line of sight to the fan's receiver. The single IR LED is the main range limit, which is why the case below can tilt the LED up toward the ceiling.</p>
-        {{PHOTO name="mounted" alt="The case in place, pointing at the fan" cap="In place, aimed at the fan's receiver." ar="4/3"}}
+        <p>Try every speed, off, and the light from the Home app and from Siri. Then put the ATOM on a wall charger close to the fan with a clear line of sight to the fan's receiver. The single IR LED is the main range limit, which is why the case below holds it at 40°, pointing up toward the fan.</p>
+        {{PHOTO name="mounted" alt="The Ridge case on the shelf, its IR face tilted toward the fan" cap="On the shelf, aimed at the fan's receiver." ar="4/3"}}
       </div></div>
     </div>
   </div>
@@ -503,56 +517,53 @@ python -m esptool --port COM5 -b 115200 --before default-reset --after hard-rese
 <!-- 6 -->
 <section class="ch gut" id="casing">
   <div class="col">
-    <div class="ch-head"><span class="num"><b>06</b> / The case</span><h2>A printed case that hides the cable and aims the IR</h2>
-      <p class="lede">With everything working, the last job was a home for the two modules. I wanted the Grove cable completely hidden, the IR able to tilt up toward the ceiling and stay there, and a way in for the USB-C cable.</p></div>
+    <div class="ch-head"><span class="num"><b>06</b> / The case</span><h2>A fixed-angle case that hides every wire</h2>
+      <p class="lede">The last job was a home for the two modules. From the shelf it sits on, the IR has to point up at the fan's receiver at 40°, which I measured. I wanted the case low, with no moving parts, and with the Grove cable completely hidden, spare length and all.</p></div>
     <div class="flow">
-      <p>I started with ten concepts, each modelled in 3D. Pick one below to turn it around, tilt the IR and see the cable route. I liked A, B and G, shortlisted A and G, and built A.</p>
+      <p>Here are five of the ten designs I modelled. All of them hold the Unit IR at a fixed 40°, all are about 25 mm tall, and all fold the whole 200 mm flat Grove ribbon away inside. Pick one to turn it around, see through it or pull it apart.</p>
     </div>
   </div>
   <div class="wide" style="margin-top:1.75rem">
     <div class="embed">
-      <div class="embed-bar"><span>The 10 concepts · drag to rotate · pick a card to switch</span><a href="concepts/" target="_blank" rel="noopener">Open full screen ↗</a></div>
-      <iframe src="concepts/embed.html" title="Interactive 3D view of the ten case concepts" loading="lazy" scrolling="no" data-autoh style="--h:60rem"></iframe>
+      <div class="embed-bar"><span>5 fixed-40° designs · drag to rotate · pick a card to switch</span><a href="fixed40/" target="_blank" rel="noopener">Open full screen ↗</a></div>
+      <iframe src="fixed40/embed.html" title="Interactive 3D view of the ten fixed-angle designs" loading="lazy" scrolling="no" data-autoh style="--h:60rem"></iframe>
     </div>
   </div>
   <div class="col" style="margin-top:2.5rem">
     <div class="flow">
-      <h3>Why A, the Flip-Lid</h3>
-      <ul class="clean">
-        <li><b>Everything hidden.</b> The ATOM sits in the base and the Unit IR in a lid. The Grove cable runs through the hollow hinge, so no part of it shows at any angle.</li>
-        <li><b>A tilt that locks.</b> A tooth-lock hinge with a printed thumb bolt holds the lid in 15° steps from 0 to 75°. Loosen the knob, tilt, tighten.</li>
-        <li><b>Sits flat anywhere.</b> It's a closed box, so it stands on a shelf with nothing extra.</li>
-        <li><b>USB-C out the front,</b> on the side away from the hinge, so the cable never fights the tilt.</li>
-      </ul>
-      <p>The final version was simulated before printing: the tilt and its stops, the tooth lock, room for the 5 mm flat Grove cable at every angle, a ray test that the cable can't be seen, bend radius, the order of assembly, the IR beam, tipping and printability. Every check ran twice, once at nominal sizes and once with everything at its worst-case size.</p>
+      <p>Before printing, a simulation checked every part twice: once at nominal sizes, and once with a 5.4 mm ribbon and both modules 0.15 mm oversize. It checked that the ribbon fits with 1.5 mm to spare and can't be seen from any of 42 directions, that the IR beam is clear and the walls are at least 1.5 mm, that each assembly step works and both modules are held, and that every part prints without supports.</p>
       <div class="feat">
-        <div><span class="big">0–75<small>°</small></span><p>Tilt range, locking every 15°</p></div>
-        <div><span class="big">11<small> parts</small></span><p>All PLA, on a Bambu Lab A1</p></div>
-        <div><span class="big">0<small> mm visible</small></span><p>Grove cable shown outside the case</p></div>
-        <div><span class="big">35.5<small> mm</small></span><p>Tall with the lid shut</p></div>
+        <div><span class="big">40<small>°</small></span><p>Fixed tilt toward the fan</p></div>
+        <div><span class="big">3<small> parts</small></span><p>All PLA, on a Bambu Lab A1</p></div>
+        <div><span class="big">0<small> mm visible</small></span><p>Grove ribbon showing outside</p></div>
+        <div><span class="big">26<small> mm</small></span><p>Tall, on a 57 × 60 mm footprint</p></div>
       </div>
     </div>
   </div>
   <div class="wide" style="margin-top:2.5rem">
     <div class="pair">
-      {{PHOTO name="case-1" alt="The finished case, lid closed" cap="Lid closed." ar="4/3"}}
-      {{PHOTO name="case-2" alt="The finished case with the lid tilted" cap="Lid tilted toward the fan." ar="4/3"}}
-      {{PHOTO name="case-3" alt="The case open, showing the ATOM and Unit IR inside" cap="Inside: the ATOM in the base, the Unit IR in the lid." ar="4/3"}}
+      {{PHOTO name="case-1" alt="The three printed parts: body, base plate and two-hole bezel" cap="The three parts: body, base plate and the two-hole bezel." ar="3/4"}}
+      {{PHOTO name="case-2" alt="Inside the case: the ATOM in place and the Grove cable folding away" cap="Inside: the ATOM in place, the Grove cable folding away." ar="3/4"}}
+      {{PHOTO name="case-3" alt="The closed case from behind, showing the USB-C opening" cap="From the back: the USB-C opening, the only way in." ar="3/4"}}
     </div>
   </div>
   <div class="wide" style="margin-top:2.5rem">
     <div class="embed">
-      <div class="embed-bar"><span>Final design, v3 · tilt the lid, explode the parts, see the hidden cable</span><a href="viewer/" target="_blank" rel="noopener">Open full screen ↗</a></div>
-      <iframe src="viewer/embed.html" title="Interactive 3D model of the final case" loading="lazy" scrolling="no" data-autoh style="--h:46rem"></iframe>
+      <div class="embed-bar"><span>Ridge, the final case · see through it, pull the parts apart, show the IR beam</span><a href="ridge/" target="_blank" rel="noopener">Open full screen ↗</a></div>
+      <iframe src="ridge/embed.html" title="Interactive 3D model of the Ridge case" loading="lazy" scrolling="no" data-autoh style="--h:40rem"></iframe>
     </div>
   </div>
   <div class="col" style="margin-top:2rem">
     <div class="flow">
       <h3>Print it yourself</h3>
-      <p>Bambu Studio, 0.20 mm Standard, PLA, 3 walls and 20% gyroid. The small hinge parts (washers, bolt, nut) print at 0.12 mm with 100% infill. The guide has every part's settings and the assembly order.</p>
+      <ul class="clean">
+        <li><b>Body:</b> flat bottom down, 0.20 mm, 3 walls, 15% gyroid. No supports: the ceilings inside are flat bridges or 40° slopes. Turn on Thick bridges.</li>
+        <li><b>Base plate:</b> rails up, 0.20 mm, 5 walls so the rails print solid, 30% infill.</li>
+        <li><b>Bezel:</b> face down, 0.12 mm, 100% infill.</li>
+      </ul>
       <div class="dl">
-        <a href="downloads/housing-A-v3-stl.zip"><b>STL files</b><span>All 11 parts plus 3 quick test pieces · zip</span></a>
-        <a href="downloads/A_print_guide.md"><b>Print and assembly guide</b><span>Settings per part, assembly steps · Markdown</span></a>
+        <a href="downloads/ridge-40-stl.zip"><b>STL files</b><span>Body, base plate and bezel, oriented for the bed · zip</span></a>
+        <a href="{{REPO}}/blob/main/housing/fixed40/R40_print_guide.md" target="_blank" rel="noopener"><b>Print and assembly guide</b><span>Settings per part, assembly steps · on GitHub</span></a>
       </div>
     </div>
   </div>
@@ -563,13 +574,14 @@ python -m esptool --port COM5 -b 115200 --before default-reset --after hard-rese
   <div class="col">
     <div class="ch-head"><span class="num"><b>07</b> / Files</span><h2>Everything used in this build</h2></div>
     <div class="flow">
+      <p>Everything is in one GitHub repository: the HAA script, the scripts that converted and checked the codes, and the case's model, simulation and STLs.</p>
       <div class="dl">
-        <a href="downloads/haa_config.json"><b>haa_config.json</b><span>The HAA script running on the ATOM</span></a>
-        <a href="downloads/haa-scripts.zip"><b>Conversion scripts</b><span>convert_broadlink.py, build_haa_config.py, verify_config.py, log tools · zip</span></a>
-        <a href="downloads/housing-A-v3-stl.zip"><b>Case STLs</b><span>Print-ready, oriented for the bed · zip</span></a>
-        <a href="downloads/housing-model.zip"><b>Case model and simulation</b><span>The Python source that builds and checks every part · zip</span></a>
+        <a href="{{REPO}}" target="_blank" rel="noopener"><b>The whole project</b><span>github.com/0x0a-bits/M5Stack-ATOM-Lite-Homekit</span></a>
+        <a href="{{REPO}}/blob/main/haa_config.json" target="_blank" rel="noopener"><b>haa_config.json</b><span>The HAA script running on the ATOM</span></a>
+        <a href="{{REPO}}#building-the-haa-config" target="_blank" rel="noopener"><b>Conversion scripts</b><span>convert_broadlink.py, build_haa_config.py, verify_config.py, log tools</span></a>
+        <a href="{{REPO}}/tree/main/housing/fixed40/stl" target="_blank" rel="noopener"><b>Case STLs</b><span>Ridge: body, base plate, bezel</span></a>
+        <a href="{{REPO}}/tree/main/housing/fixed40" target="_blank" rel="noopener"><b>Case model and simulation</b><span>The Python source that builds and checks every part, and the flat-ribbon router</span></a>
       </div>
-      <div class="note"><b>Status:</b> running every day. Fan speeds, off and the light all work from the Home app and Siri. The Raspberry Pi and the Broadlink RM are retired.</div>
     </div>
   </div>
 </section>
@@ -578,6 +590,7 @@ python -m esptool --port COM5 -b 115200 --before default-reset --after hard-rese
 <footer class="gut">
   <div class="wide">
     <p>Firmware: <a href="https://github.com/RavenSystem/esp-homekit-devices" target="_blank" rel="noopener">HAA (Home Accessory Architect)</a> by RavenSystem. Codes originally learned with a Broadlink RM via homebridge-broadlink-rm-pro. Hardware by M5Stack. This is a personal project, not affiliated with any of them.</p>
+    <p>Built with <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a> by Anthropic.</p>
     <p class="mono" style="font-size:.8rem">0x0a · updated {{BUILD_DATE}}</p>
   </div>
 </footer>

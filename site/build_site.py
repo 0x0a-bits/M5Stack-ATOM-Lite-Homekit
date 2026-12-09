@@ -24,10 +24,12 @@ import devices  # noqa: E402
 ROOT = SITE.parent
 SRC = SITE / "src"
 BASE_URL = "https://www.0x0abits.com/HomeKitCeilingFan/"
+REPO = "https://github.com/0x0a-bits/M5Stack-ATOM-Lite-Homekit"
 OUT = SITE / "public" / "HomeKitCeilingFan"
 PHOTOS = SRC / "photos"
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
 
+SHOW_DESIGNS = ("a", "d", "f", "h", "i")      # fixed-40 designs shown on the site: Ridge, Pebble, Puck, Pillow, Side Saddle
 # the local account name is read at run time, so it never has to be written into this file
 PRIVATE = re.compile(r"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}|192\.168\.(?!4\.1\b)\d+\.\d+|@gmail|\d{3}-\d{2}-\d{3}|"
                      + re.escape(getpass.getuser()), re.IGNORECASE)
@@ -122,7 +124,7 @@ def find_photo(name):
 def photo_html(attrs, public):
     name, alt, cap = attrs["name"], attrs.get("alt", ""), attrs.get("cap", "")
     ar = attrs.get("ar", "4/3")
-    width = f' style="max-width:{attrs["w"]}"' if "w" in attrs else ""
+    width = f' style="max-width:{attrs["w"]};width:100%;margin-inline:auto"' if "w" in attrs else ""
     p = find_photo(name)
     if p:
         inner = f'<div class="ph" style="--ar:{ar}"><img src="img/{p.name}" alt="{html.escape(alt)}" loading="lazy"></div>'
@@ -201,20 +203,24 @@ def build():
     OUT.mkdir(parents=True, exist_ok=True)
     for child in OUT.iterdir():          # empty it but keep the folder (a local server may be serving it)
         shutil.rmtree(child) if child.is_dir() else child.unlink()
-    for d in ("img", "downloads", "concepts", "viewer"):
+    for d in ("img", "downloads"):
         (OUT / d).mkdir(parents=True)
 
     config = json.loads((ROOT / "haa_config.json").read_text(encoding="utf-8"))
     compact = json.dumps(config, separators=(",", ":"))
     check_public("haa_config.json", compact)
     haa_version = "12.19.1"
-    t_speed = 70 + 2 * FRAME_MS + 30
+    t_speed = 70 + 3 * FRAME_MS + 2 * 30          # one code, three frames 30 ms apart
     tpl = (SRC / "template.html").read_text(encoding="utf-8")
     subs = {"HAA_SCRIPT": html.escape(compact), "SCRIPT_BYTES": str(len(compact)), "PULSE_SVG": pulse_svg(),
             "FRAME_SVG": frame_svg(), "FRAME_MS": str(FRAME_MS), "T_SPEED": str(round(t_speed, -1)),
-            "HAA_VERSION": haa_version, "ATOM_SVG": devices.atom_svg(), "UNITIR_SVG": devices.unitir_svg(), "BASE_URL": BASE_URL, "OG_IMAGE": og_image(), "BUILD_DATE": datetime.date.today().strftime("%d %b %Y")}
+            "HAA_VERSION": haa_version, "ATOM_SVG": devices.atom_svg(), "UNITIR_SVG": devices.unitir_svg(), "BASE_URL": BASE_URL, "REPO": REPO, "OG_IMAGE": og_image(), "BUILD_DATE": datetime.date.today().strftime("%d %b %Y")}
     for k, v in subs.items():
         tpl = tpl.replace("{{" + k + "}}", v)
+
+    # every link into the repo must name a file or folder that is in this project
+    for m in re.finditer(re.escape(REPO) + r"/(?:blob|tree)/main/([^\"#?]+)", tpl):
+        assert (ROOT / m.group(1)).exists(), f"GitHub link to a missing path: {m.group(1)}"
 
     public_page = fill_photos(tpl, public=True)
     preview_page = fill_photos(tpl, public=False)
@@ -224,31 +230,36 @@ def build():
     for n in public_photos:
         shutil.copyfile(PHOTOS / n, OUT / "img" / n)
 
-    # 3D pages
-    concepts = (ROOT / "housing" / "housing-concepts.html").read_text(encoding="utf-8")
-    viewer = (ROOT / "housing" / "viewer" / "index.html").read_text(encoding="utf-8")
-    back = '<p style="font:13px/1.4 sans-serif;margin:0 0 12px"><a href="../">← Back to the build log</a></p>'
-    (OUT / "concepts" / "index.html").write_text(full_doc(concepts, CONCEPT_PATCH, CONCEPT_PATCH_JS), encoding="utf-8")
-    (OUT / "concepts" / "embed.html").write_text(full_doc(concepts, EMBED_COMMON + CONCEPT_PATCH + CONCEPT_EMBED_CSS, CONCEPT_PATCH_JS + EMBED_JS), encoding="utf-8")
-    (OUT / "viewer" / "index.html").write_text(full_doc(viewer), encoding="utf-8")
-    (OUT / "viewer" / "embed.html").write_text(full_doc(viewer, EMBED_COMMON + VIEWER_EMBED_CSS, EMBED_JS), encoding="utf-8")
-    shutil.copyfile(ROOT / "housing" / "viewer" / "parts.json", OUT / "viewer" / "parts.json")
-    del back
+    # 3D pages: the ten fixed-40 designs and the final Ridge case
+    F40 = ROOT / "housing" / "fixed40"
+    for sub, page, data, hide in (
+            ("fixed40", "fixed-40-cases.html", "concepts.json",
+             '.wrap>header,section[aria-label="Comparison"],section[aria-label="Common to all ten"]'),
+            ("ridge", "ridge-40-print.html", "ridge40.json", ".wrap>header,.wrap>section:not(.stage)")):
+        (OUT / sub).mkdir()
+        html_ = (F40 / page).read_text(encoding="utf-8")
+        if sub == "fixed40":
+            for old, new in (("Ten designs that hold", "Five designs that hold"), (">The 10 designs<", ">Five designs<"),
+                             ("The same in all ten", "The same in all five")):
+                assert old in html_, old
+                html_ = html_.replace(old, new)
+        check_public(page, html_)
+        css = f"<style>{hide}{{display:none!important}}body{{padding-block:16px!important}}</style>"
+        (OUT / sub / "index.html").write_text(full_doc(html_), encoding="utf-8")
+        (OUT / sub / "embed.html").write_text(full_doc(html_, EMBED_COMMON + css, EMBED_JS), encoding="utf-8")
+        if sub == "fixed40":   # the site shows five of the ten designs
+            d = json.loads((F40 / data).read_text(encoding="utf-8"))
+            d["concepts"] = [c for c in d["concepts"] if c["id"] in SHOW_DESIGNS]
+            (OUT / sub / data).write_text(json.dumps(d, separators=(",", ":")), encoding="utf-8")
+        else:
+            shutil.copyfile(F40 / data, OUT / sub / data)
 
-    # downloads
+    # downloads: only the STL zip lives on the site (GitHub can't zip a folder); everything else links to the repo
     dl = OUT / "downloads"
-    (dl / "haa_config.json").write_text(json.dumps(config, indent=1) + "\n", encoding="utf-8")
-    guide = (ROOT / "housing" / "A_print_guide.md").read_text(encoding="utf-8")
-    check_public("A_print_guide.md", guide)
-    (dl / "A_print_guide.md").write_text(guide, encoding="utf-8")
-    zip_files(dl / "haa-scripts.zip", [(ROOT / n, n) for n in (
-        "convert_broadlink.py", "build_haa_config.py", "verify_config.py", "capture_logger.py",
-        "ping_monitor.py", "ir_codes.json", "config.example.json", "haa_config.json", "requirements.txt")])
-    zip_files(dl / "housing-A-v3-stl.zip", [(p, f"stl/{p.name}") for p in sorted((ROOT / "housing" / "stl").glob("*.stl"))]
-              + [(ROOT / "housing" / "A_print_guide.md", "A_print_guide.md")])
-    zip_files(dl / "housing-model.zip", [(ROOT / "housing" / n, n) for n in (
-        "a_print.py", "sim_a.py", "sim_hinge.py", "render_preview.py")]
-              + [(ROOT / "housing" / "viewer" / "export_viewer.py", "viewer/export_viewer.py"), (ROOT / "requirements.txt", "requirements.txt")])
+    guide = (F40 / "R40_print_guide.md").read_text(encoding="utf-8")
+    check_public("R40_print_guide.md", guide)
+    zip_files(dl / "ridge-40-stl.zip", [(p, f"stl/{p.name}") for p in sorted((F40 / "stl").glob("*.stl"))]
+              + [(F40 / "R40_print_guide.md", "R40_print_guide.md")])
 
     files = sorted(str(p.relative_to(OUT)).replace("\\", "/") for p in OUT.rglob("*") if p.is_file())
     size = sum((OUT / f).stat().st_size for f in files)
