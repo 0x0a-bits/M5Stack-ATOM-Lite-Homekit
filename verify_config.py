@@ -35,6 +35,26 @@ def check(label, item, hexcode):
     print(f"{'OK ' if ok else 'BAD'} {label:32} {len(bits)} bits, {item['r']} frames, {item['d']} ms apart")
 
 
+def to_bytes(bits):
+    return [int("".join(map(str, bits[i:i + 8]))[::-1], 2) for i in range(0, len(bits), 8)]
+
+
+def check_on_at(label, item, pct):
+    """Speed entry = the learned "on" code with byte 6 = fanSpeed<pct>'s speed byte, checksum recomputed
+    (byte 14 = XOR of bytes 0-13, XOR 0x22). The KDK remote sends its whole state in every code."""
+    global ok_all
+    want = to_bytes(frames_bits(fan_hex["on"])[0])
+    want[6] = to_bytes(frames_bits(fan_hex[f"fanSpeed{pct}"])[0])[6]
+    x = 0
+    for b in want[:14]:
+        x ^= b
+    want[14] = x ^ 0x22
+    got = to_bytes(haa_bits_from_command(item["c"]))
+    ok = got == want and item["r"] >= 2
+    ok_all &= ok
+    print(f"{'OK ' if ok else 'BAD'} {label:32} on + speed byte {want[6]:02X}, {item['r']} frames, {item['d']} ms apart")
+
+
 services = haa["a"]
 fan, light = services[0], services[1]
 check("fan off -> off", fan["0"]["i"][0], fan_hex["off"])
@@ -58,7 +78,8 @@ for y in fan["y0"]:
         if not ok:
             print(f"BAD fan {y['v']}% snaps to {tgt}% (want {want}%)")
         continue
-    if "i" in act and "m" in act and act["m"][0][0] == 0:  # band entry with snap
+    if "i" in act and "m" in act and act["m"][0][0] == 0:  # entry that sends and snaps
+        pct = 10 if y["v"] < 15 else min(100, (y["v"] + 5) // 10 * 10) if len(fan["y0"]) == 100 else pct
         ok = act["m"][0][1] == pct
         ok_all &= ok
         print(f"{'OK ' if ok else 'BAD'} fan band from {y['v']}% snaps slider to {act['m'][0][1]}%")
@@ -73,6 +94,9 @@ for y in fan["y0"]:
         items = helper["1"]["i"]
     else:
         items = y["0"]["i"]
+    if len(items) == 1 and haa_bits_from_command(items[0]["c"]) != frames_bits(fan_hex[f"fanSpeed{pct}"])[0]:
+        check_on_at(f"fan {y['v']}% -> on at speed {pct}", items[0], pct)
+        continue
     if len(items) == 2:
         check(f"fan {pct}% -> on", items[0], fan_hex["on"])
     check(f"fan {pct}% -> fanSpeed{pct}", items[-1], fan_hex[f"fanSpeed{pct}"])

@@ -1,0 +1,200 @@
+<title>Ridge 40° Print</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: the same review bench as the concept picker. 3D stage beside the part list, then the
+   two simulation runs side by side, then print settings and assembly as ordered steps. */
+:root{
+  --bg:#eef2f1; --panel:#ffffff; --stage:#e3e9e8; --ink:#13201f; --muted:#5a6968; --line:#d2dbda;
+  --pla:#2f8f86; --pla-soft:#d9efec; --accent:#d2492f; --ok:#1f7a4d; --ok-soft:#dff1e7;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --panel:#161e1d; --stage:#1b2524; --ink:#e3ecea; --muted:#94a5a3; --line:#2a3634;
+  --pla-soft:#173430; --accent:#ff7a5e; --ok:#5cc98f; --ok-soft:#163326; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --panel:#161e1d; --stage:#1b2524; --ink:#e3ecea; --muted:#94a5a3; --line:#2a3634;
+  --pla-soft:#173430; --accent:#ff7a5e; --ok:#5cc98f; --ok-soft:#163326; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+.wrap>*{min-width:0}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.01em}
+h2{font-size:22px}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+header{display:grid;gap:12px}
+.lede{color:var(--muted);max-width:70ch;font-size:16px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px}
+.kpi{font:500 13px/1 var(--f-mono);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px}
+.kpi b{font-weight:500;color:var(--pla)}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.viewer{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:480px}
+.viewer canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+.hint{position:absolute;right:12px;top:10px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
+.err{padding:24px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.parts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.parts li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:baseline;font-size:14px}
+.parts i{width:12px;height:12px;border-radius:3px;display:inline-block;transform:translateY(1px)}
+.parts span{font:12px var(--f-mono);color:var(--muted)}
+.controls{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+.controls label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.controls input{accent-color:var(--pla);width:16px;height:16px}
+.runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.run{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.run h3{font-size:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip{font:500 12px/1 var(--f-mono);padding:6px 8px;border-radius:6px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.chip.bad{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.run ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.run li{display:grid;grid-template-columns:20px 1fr;gap:6px}
+.run li b{color:var(--ok);font-weight:600}
+.run li.bad b{color:var(--accent)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--stage)}
+td.mono{font-family:var(--f-mono);white-space:nowrap}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+ol.steps li::before{content:counter(s);font:700 20px/1 var(--f-display);color:var(--pla)}
+ol.steps b{font-family:var(--f-display)}
+ol.steps p{color:var(--muted);font-size:14px;margin-top:2px}
+.note{border-left:3px solid var(--pla);background:var(--pla-soft);padding:12px 14px;border-radius:0 8px 8px 0;font-size:14px}
+code{font-family:var(--f-mono);font-size:.9em}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.viewer{min-height:0;aspect-ratio:4/3}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">ATOM Lite + Unit IR case · design A, print files</span>
+    <h1>Ridge, fixed at 40°</h1>
+    <p class="lede">The Ridge case, ready to print: a body, a base plate that slides on, and a bezel with two small holes over the Unit IR's LED and receiver, all PLA. Version 3: no pegs, no thin legs, and since the second print, looser and thicker rails on the base plate. The Unit IR is fixed at 40° toward the fan, and the whole 200 mm flat Grove ribbon is folded away inside. It was checked twice, at normal sizes and at worst-case sizes, before export.</p>
+    <div class="kpis"><span class="kpi">Size <b>57 × 60 × 26 mm</b></span><span class="kpi">Ribbon clearance <b>1.5 mm</b></span><span class="kpi">Printed parts <b>3</b></span><span class="kpi">Hinge, bolts, screws <b>none</b></span><span class="kpi">Checks <b id="kpi">…</b></span></div>
+  </header>
+
+  <section class="stage" aria-label="3D model">
+    <div class="viewer" id="viewer"><canvas id="cv" aria-label="3D model of the Ridge case"></canvas><div class="hint">drag to turn · scroll to zoom</div></div>
+    <aside class="panel">
+      <h2>The parts</h2>
+      <ul class="parts">
+        <li><i style="background:#2f8f86"></i>Body<span>32.1 cm³</span></li>
+        <li><i style="background:#9fd6cf"></i>Base plate, slides on<span>6.4 cm³</span></li>
+        <li><i style="background:#d2492f"></i>Bezel, 2 holes<span>1.4 cm³</span></li>
+        <li><i style="background:#9aa0a6"></i>ATOM Lite, USB-C plug<span>yours</span></li>
+        <li><i style="background:#e4e6e4"></i>Unit IR<span>yours</span></li>
+        <li><i style="background:linear-gradient(90deg,#1d1f22 25%,#d23a2f 25% 50%,#f0f0ec 50% 75%,#e2b007 75%)"></i>Grove ribbon, 200 mm<span>yours</span></li>
+      </ul>
+      <div class="controls">
+        <label for="xray"><input type="checkbox" id="xray" checked>See through the printed parts</label>
+        <label for="apart"><input type="checkbox" id="apart">Pull the parts apart</label>
+        <label for="beam"><input type="checkbox" id="beam">Show the IR beam</label>
+        <label for="devs"><input type="checkbox" id="devs" checked>Show ATOM, Unit IR and ribbon</label>
+      </div>
+    </aside>
+  </section>
+
+  <section style="display:grid;gap:12px" aria-label="Room for the ribbon">
+    <h2>Room for the ribbon</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Where</th><th>Space now</th><th>Before</th></tr></thead>
+      <tbody>
+        <tr><td>All along the ribbon's path</td><td class="mono">1.5 mm all round the 5.4 × 1.4 ribbon</td><td class="mono">0.4 mm</td></tr>
+        <tr><td>Zig-zag pocket for the spare</td><td class="mono">9.5 wide × 31 long × 15 tall</td><td class="mono">ribbon-shaped, 0.4 mm round it</td></tr>
+        <tr><td>Under the USB plug, where the 45° fold is two layers (2.8 mm)</td><td class="mono">4.7 mm (1.2 mm recess in the base plate)</td><td class="mono">3.5 mm</td></tr>
+        <tr><td>Channel from the plug bay to the pocket</td><td class="mono">9 deep × 6 tall</td><td class="mono">ribbon-shaped</td></tr>
+      </tbody></table></div>
+    <p class="note">The ribbon doesn't have to be folded precisely. Each zig-zag layer can be a few millimetres longer or shorter, and the layers can sit loosely.</p>
+  </section>
+
+  <section style="display:grid;gap:12px" aria-label="Simulation">
+    <h2>Simulation, run twice</h2>
+    <div class="runs" id="runs"></div>
+  </section>
+
+  <section style="display:grid;gap:12px" aria-label="Print settings">
+    <h2>Print settings (Bambu Studio, A1, 0.4 mm nozzle)</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>File</th><th>On the bed</th><th>Settings</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">R40_body.stl</td><td>Flat bottom down, as exported</td><td>0.20 mm Standard, Bambu PLA Basic, 3 walls, 15% gyroid. <b>No supports.</b> The pockets inside are open toward the bed. Their ceilings are either flat, which prints as a bridge (widest 24.6 mm, over the ATOM), or slope at 40°, under the IR's plug. Turn on <i>Thick bridges</i>.</td></tr>
+        <tr><td class="mono">R40_base_plate.stl</td><td>Flat, rails up</td><td>0.20 mm Standard, <b>5 walls</b> (so the rails print solid), 30% infill. No supports. The two side rails are 4.4 mm tall, 1.45 mm thick at the base, and run the full length with a 45° hook along the inside. They slide with 0.35 mm clearance, so they never need to bend.</td></tr>
+        <tr><td class="mono">R40_bezel.stl</td><td>Face down, rim up</td><td>0.12 mm Fine, 100% infill, 4 walls. No supports, no brim needed. The rim is one closed ring.</td></tr>
+      </tbody></table></div>
+    <p class="note">Leave Auto-orient off: the files are already the right way up. Keep X-Y hole compensation at 0. The fits were sized for an A1 printing true to size.</p>
+  </section>
+
+  <section style="display:grid;gap:12px" aria-label="Assembly">
+    <h2>Assembly</h2>
+    <ol class="steps">
+      <li><div><b>Plug the ribbon into the Unit IR.</b><p>Leave the other end free.</p></div></li>
+      <li><div><b>Drop the Unit IR into its pocket from the top.</b><p>Face up, with the LED and receiver at the left end and the plug at the right. The plug goes down into its own slot, and the ribbon trails down into the body.</p></div></li>
+      <li><div><b>Press the bezel in.</b><p>Its rim drops into the groove round the IR, with its two round holes over the IR's two round parts (LED and receiver) and the longer end over the plug. Four small ribs hold it. Add a dot of glue if you never want it off.</p></div></li>
+      <li><div><b>Turn the body over and lay the ribbon.</b><p>From the IR it comes down the right-hand side. Fold the spare into a zig-zag of five layers, about 23 mm each, in the pocket on the right. Then make a flat 45° fold along the floor behind the ATOM's place, and a second 45° fold so the end points at the ATOM's plug socket. The 3D view shows each fold.</p></div></li>
+      <li><div><b>Plug the ribbon into the ATOM and put the ATOM in.</b><p>Ports toward the back, pushed in from below until it rests against the two small stops at the back.</p></div></li>
+      <li><div><b>Slide the base plate on from the back.</b><p>Its two side rails hook into the groove round the bottom of the body. Push it forward until it stops and the spring tab clicks. To take it off: at the plate's back edge, on the left when the IR faces you, pull the tab's free end down slightly with a fingernail and slide the plate back.</p></div></li>
+      <li><div><b>Plug the USB-C cable in through the back.</b><p>It is the only cable outside the case.</p></div></li>
+    </ol>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const T=window.THREE,$=s=>document.querySelector(s);
+if(!T){$('#viewer').innerHTML='<p class="err">The 3D viewer could not load. Check your connection and reload.</p>';return;}
+function mat(c,o){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,flatShading:true},o||{}));}
+const PCOL=[0x2f8f86,0x9fd6cf,0xd2492f],PM=PCOL.map(c=>mat(c));
+const M={atom:mat(0x9aa0a6,{roughness:.5}),usb:mat(0x2b2e31),ir:mat(0xe4e6e4,{roughness:.5}),led:mat(0xc9d6df,{roughness:.15}),rx:mat(0x202326,{roughness:.3}),
+  beam:new T.MeshBasicMaterial({color:0xff3b2f,transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide})};
+const WIRE=[0x1d1f22,0xd23a2f,0xf0f0ec,0xe2b007].map(c=>mat(c,{flatShading:false,roughness:.45}));
+function b64(s,Ty){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Ty(u.buffer);}
+function geo(p){let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(b64(p.v,Float32Array),3));
+  g.setIndex(new T.BufferAttribute(b64(p.i,p.i32?Uint32Array:Uint16Array),1));g=g.toNonIndexed();g.computeVertexNormals();return g;}
+const NAMES={"1 size":"Size","2 IR aim":"IR aimed at 40°","3 devices fit":"ATOM, Unit IR and USB plug fit","4 whole ribbon fits":"The whole 188 mm ribbon fits",
+  "5 ribbon bends":"Ribbon bends flat only, twist ≤ 20°/mm","6 ribbon hidden":"Ribbon can't be seen (sight lines, 42 directions)","7 IR beam clear":"IR beam clear (15° cone)",
+  "8 walls >= 1.5 mm":"Walls at least 1.5 mm","9a Unit IR drops into its pocket":"Unit IR drops into its pocket","9b bezel presses in":"Bezel presses in",
+  "9c ATOM goes in from below":"ATOM goes in from below","9d base plate slides in from the back":"Base plate slides on from the back","9d2 latch clicks and holds":"Spring tab clicks and holds the plate",
+  "9d3 plate can't drop out":"Plate can't drop out (rail hooks)","9e USB-C plugs in from the back":"USB-C plugs in from the back",
+  "10 ATOM held":"ATOM held (blocked within 1 mm every way)","11 Unit IR held":"Unit IR held (blocked within 1 mm every way)","11b bezel can't fall out":"Bezel held by its ribs",
+  "12 body prints without supports":"Body prints without supports","12b base plate prints without supports":"Base plate prints without supports","12c bezel prints face down without supports":"Bezel prints without supports"};
+fetch('ridge40.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(start)
+  .catch(e=>{$('#viewer').innerHTML='<p class="err">The model could not load ('+e.message+'). Reload to try again.</p>';});
+function start(D){
+  let n=0,p=0;const runs=$('#runs');
+  Object.entries(D.checks).forEach(([name,R])=>{const items=Object.entries(R);const okc=items.filter(([,v])=>v).length;n+=items.length;p+=okc;
+    const d=document.createElement('div');d.className='run';
+    d.innerHTML=`<h3><span>${name==='run 1 (nominal)'?'Run 1 · nominal sizes':'Run 2 · worst case: 5.4 × 1.4 ribbon, devices 0.15 mm bigger'}</span><span class="chip${okc===items.length?'':' bad'}">${okc} / ${items.length} pass</span></h3>
+      <ul>${items.map(([k,v])=>`<li class="${v?'':'bad'}"><b>${v?'✓':'✗'}</b><span>${NAMES[k]||k}</span></li>`).join('')}</ul>`;runs.appendChild(d);});
+  $('#kpi').textContent=p+' / '+n+' pass';
+  let R;try{R=new T.WebGLRenderer({canvas:$('#cv'),antialias:true,alpha:true});}catch(e){$('#viewer').innerHTML='<p class="err">This browser has WebGL turned off, so the 3D model can\'t be shown.</p>';return;}
+  R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x6d7a78,.75));const dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(60,120,90);sc.add(dl);
+  const d2=new T.DirectionalLight(0xffffff,.25);d2.position.set(-80,40,-60);sc.add(d2);
+  const cam=new T.PerspectiveCamera(30,4/3,1,4000),ctl=new T.OrbitControls(cam,$('#cv'));ctl.addEventListener('change',draw);
+  const parts=D.parts.map((pt,i)=>{const m=new T.Mesh(geo(pt.mesh),PM[i]);m.userData.dir=pt.dir;sc.add(m);return m;});
+  const dev=new T.Group();[['atom','atom'],['usb','usb'],['ir','ir'],['led','led'],['rx','rx']].forEach(([k,m])=>dev.add(new T.Mesh(geo(D.devices[k]),M[m])));
+  D.wires.forEach((w,i)=>dev.add(new T.Mesh(geo(w),WIRE[i])));sc.add(dev);
+  const len=70,r=len*Math.tan(15*Math.PI/180),cg=new T.ConeGeometry(r,len,40,1,true);cg.translate(0,-len/2,0);cg.rotateX(Math.PI);
+  const beam=new T.Mesh(cg,M.beam);beam.position.fromArray(D.led_pt);beam.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3().fromArray(D.aim));sc.add(beam);
+  const b=new T.Box3();parts.forEach(m=>b.expandByObject(m));const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()).length()*1.5;
+  cam.position.set(c.x+s*.95,c.y+s*.85,c.z+s*1.25);ctl.target.copy(c);ctl.update();
+  function draw(){R.render(sc,cam);}
+  function apply(){const x=$('#xray').checked,a=$('#apart').checked;
+    PM.forEach(m=>{m.transparent=x;m.opacity=x?.25:1;m.depthWrite=!x;m.needsUpdate=true;});
+    parts.forEach(m=>{const d=m.userData.dir;m.position.set(a?d[0]:0,a?d[1]:0,a?d[2]:0);});
+    beam.visible=$('#beam').checked;dev.visible=$('#devs').checked;draw();}
+  ['xray','apart','beam','devs'].forEach(id=>$('#'+id).addEventListener('change',apply));
+  const vw=$('#viewer');new ResizeObserver(()=>{const q=vw.getBoundingClientRect();if(!q.width||!q.height)return;R.setSize(q.width,q.height,false);cam.aspect=q.width/q.height;cam.updateProjectionMatrix();draw();}).observe(vw);
+  apply();
+}
+})();
+</script>

@@ -57,6 +57,58 @@ FAN_FRAMES = 3        # fan codes: one extra frame beyond the remote's 2, for ma
                       # Safe: on/off/speed codes set a state, they don't toggle.
 
 
+# ---- "on at speed N" (2026-12-09) ---------------------------------------------------
+# The KDK remote sends its whole state in every code: byte 6 is the fan speed (0x21..0x29)
+# even in the "on", "off" and light codes. The learned "on" code says speed 4 (0x24), so
+# "on, then fanSpeedNN" told the fan "on at speed 4" and the speed code that followed
+# straight after was dropped (user test 2026-12-09: one beep, speed never changed, also
+# for exact Siri values). Fix: one code per change, the "on" code with byte 6 set to the
+# wanted speed and the checksum recomputed (byte 14 = XOR of bytes 0-13, XOR 0x22: holds
+# for all 13 learned codes). Bytes are sent least significant bit first.
+from convert_broadlink import haa_bits_from_command, haa_command_from_bits  # noqa: E402
+
+
+def _bytes_of(code):
+    bits = haa_bits_from_command(code)
+    assert len(bits) == 120, len(bits)
+    return [int("".join(map(str, bits[i:i + 8]))[::-1], 2) for i in range(0, 120, 8)]
+
+
+def _code_of(byts):
+    bits = [int(c) for b in byts for c in f"{b:08b}"[::-1]]
+    return haa_command_from_bits(bits)
+
+
+def _checksum_ok(byts):
+    x = 0
+    for b in byts[:14]:
+        x ^= b
+    return x ^ 0x22 == byts[14]
+
+
+def on_at(pct):
+    """The learned "on" code with byte 6 = the speed byte of fanSpeed<pct>."""
+    on = _bytes_of(cmd["fan.on"])
+    speed = _bytes_of(cmd[f"fan.fanSpeed{pct}"])[6]
+    out = on[:]
+    out[6] = speed
+    x = 0
+    for b in out[:14]:
+        x ^= b
+    out[14] = x ^ 0x22
+    code = _code_of(out)
+    back = _bytes_of(code)
+    assert back == out and _checksum_ok(back), pct
+    assert [i for i in range(15) if back[i] != on[i]] in ([], [6, 14]), pct
+    return code
+
+
+for _name, _code in cmd.items():
+    assert _checksum_ok(_bytes_of(_code)), _name
+assert on_at(40) == cmd["fan.on"], "on at speed 4 must reproduce the learned on code"
+ON_AT = {pct: on_at(pct) for pct in range(10, 101, 10)}
+
+
 def broadlink_send(code, frames=2):
     """One Broadlink send of a learned code: the frame repeated, FRAME_GAP_MS apart."""
     return {"c": code, "r": frames, "d": FRAME_GAP_MS}
@@ -116,12 +168,25 @@ if SNAP_TO_TENS:
     # not a multiple of 10 only snap to the nearest ten ("m" to own service, no IR);
     # the snapped value's entry (10, 20, ... 100) then sends on + speed. One IR set
     # per release.
-    fan["y0"] = [{"v": v, "0": ({"i": [broadlink_send(cmd["fan.on"]), fan_send(cmd[f"fan.fanSpeed{v}"])]}
-                                if v == nearest_ten(v) else {"m": [[0, nearest_ten(v)]]})}
-                 for v in range(1, 101)]
+    # Every value sends "on at speed <nearest ten>" itself (so it no longer depends on the
+    # snap firing the ten's entry), and values between tens also snap the slider. If the
+    # snap does fire the ten's entry, the fan gets the same code twice: harmless.
+    def y0_entries(every_value):
+        """Tens send "on at speed N". Other values snap the slider to the nearest ten; with
+        every_value they also send that ten's code themselves (bigger script, ~11 KB)."""
+        out = []
+        for v in range(1, 101):
+            t = nearest_ten(v)
+            if v == t:
+                out.append({"v": v, "0": {"i": [fan_send(ON_AT[t])]}})
+            elif every_value:
+                out.append({"v": v, "0": {"i": [fan_send(ON_AT[t])], "m": [[0, t]]}})
+            else:
+                out.append({"v": v, "0": {"m": [[0, t]]}})
+        return out
+    fan["y0"] = y0_entries(False)
 else:
-    fan["y0"] = [{"v": v, "0": {"i": [broadlink_send(cmd["fan.on"]), fan_send(cmd[f"fan.fanSpeed{pct}"])]}}
-                 for v, pct in SPEED_THRESHOLDS.items()]
+    fan["y0"] = [{"v": v, "0": {"i": [fan_send(ON_AT[pct])]}} for v, pct in SPEED_THRESHOLDS.items()]
 helpers = []
 
 
@@ -151,6 +216,8 @@ variants = {
     "haa_config.json": {"c": cfg, "a": [fan, light(1)] + helpers},
     # Alternative: two presses per tap (the old Homebridge sendCount 2 behaviour).
     "haa_config_light_double.json": {"c": cfg, "a": [fan, light(2)] + helpers},
+    # Fallback if the slider still misses: every slider value sends its own code (~11 KB script).
+    "haa_config_every_value.json": {"c": cfg, "a": [dict(fan, y0=y0_entries(True)), light(1)] + helpers},
 }
 for name, script in variants.items():
     compact = json.dumps(script, separators=(",", ":"))

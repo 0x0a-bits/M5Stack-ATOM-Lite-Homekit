@@ -1,0 +1,244 @@
+<title>Fixed 40° Cases</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a design-review bench. Big 3D stage beside a spec panel of equal height, the ten
+   concepts as one even grid below, then a comparison table. Teal = printed PLA, as on the bench. */
+:root{
+  --bg:#eef2f1; --panel:#ffffff; --stage:#e3e9e8; --ink:#13201f; --muted:#5a6968; --line:#d2dbda;
+  --pla:#2f8f86; --pla-soft:#d9efec; --accent:#d2492f; --ok:#1f7a4d; --ok-soft:#dff1e7;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --panel:#161e1d; --stage:#1b2524; --ink:#e3ecea; --muted:#94a5a3; --line:#2a3634;
+  --pla-soft:#173430; --accent:#ff7a5e; --ok:#5cc98f; --ok-soft:#163326; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --panel:#161e1d; --stage:#1b2524; --ink:#e3ecea; --muted:#94a5a3; --line:#2a3634;
+  --pla-soft:#173430; --accent:#ff7a5e; --ok:#5cc98f; --ok-soft:#163326; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+.wrap>*{min-width:0}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.01em}
+h2{font-size:22px}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+header{display:grid;gap:12px}
+.lede{color:var(--muted);max-width:68ch;font-size:16px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px}
+.kpi{font:500 13px/1 var(--f-mono);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px}
+.kpi b{font-weight:500;color:var(--pla)}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.viewer{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:460px}
+.viewer canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.hint{position:absolute;right:12px;top:10px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
+.legend{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font:12px var(--f-mono);color:var(--muted);pointer-events:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.err{padding:24px;color:var(--muted)}
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.detail h2{font-size:30px}
+.detail .tag{color:var(--muted)}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.specs dt{color:var(--muted)}
+.specs dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12px/1 var(--f-mono);padding:6px 8px;border-radius:6px;background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.controls{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+.controls label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.controls input{accent-color:var(--pla);width:16px;height:16px}
+
+.picker{display:grid;gap:12px}
+.picker-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.picker-head p{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card:hover{border-color:var(--muted)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card[aria-pressed="true"]{border-color:var(--pla);box-shadow:0 0 0 1px var(--pla)}
+.thumb{position:relative;aspect-ratio:4/3;background:var(--stage)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.letter{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font:600 14px var(--f-display);background:var(--panel);border:1px solid var(--line)}
+.card[aria-pressed="true"] .letter{background:var(--pla);color:#fff;border-color:var(--pla)}
+.txt{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.nm{font:600 15px var(--f-display)}
+.ln{font-size:13px;color:var(--muted);line-height:1.4}
+.mt{font:12px var(--f-mono);color:var(--pla);margin-top:2px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{font:500 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--stage)}
+td.mono{font-family:var(--f-mono)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--pla-soft)}
+.same{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px}
+.same div{display:grid;gap:4px;border-top:2px solid var(--pla);padding-top:10px}
+.same b{font-family:var(--f-display);font-size:16px}
+.same p{color:var(--muted);font-size:14px}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.viewer{min-height:0;aspect-ratio:4/3}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hint{display:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">ATOM Lite + Unit IR case · round 2</span>
+    <h1>Fixed 40° cases, no hinge</h1>
+    <p class="lede">Ten designs that hold the Unit IR at a fixed 40° toward the fan. Your whole 200 mm flat Grove ribbon is laid inside each one, with the spare folded away. Each is two printed PLA parts and about 25 mm tall, against 35.5 mm for the hinged case. Pick one to turn it around, see through it, or pull it apart.</p>
+    <div class="kpis"><span class="kpi">Tilt <b>40°</b> fixed</span><span class="kpi">Height <b>24.9–25.6 mm</b></span><span class="kpi">Printed parts <b>2</b></span><span class="kpi">All checks <b id="kpi-pass">…</b></span></div>
+  </header>
+
+  <section class="stage" aria-label="Selected design">
+    <div class="viewer" id="viewer">
+      <canvas id="cv" aria-label="3D view of the selected case"></canvas>
+      <div class="hint">drag to turn · scroll to zoom</div>
+      <div class="legend">
+        <span><i style="background:#2f8f86"></i>body</span><span><i style="background:#7cc9bf"></i>second part</span>
+        <span><i style="background:#9aa0a6"></i>ATOM Lite</span><span><i style="background:#e4e6e4"></i>Unit IR</span>
+        <span><i style="background:linear-gradient(90deg,#1d1f22 25%,#d23a2f 25% 50%,#f0f0ec 50% 75%,#e2b007 75%)"></i>Grove ribbon</span><span><i style="background:#ff3b2f;opacity:.5"></i>IR beam</span>
+      </div>
+    </div>
+    <aside class="detail">
+      <div class="eyebrow" id="d-id">Design A</div>
+      <h2 id="d-name">…</h2>
+      <p class="tag" id="d-tag"></p>
+      <dl class="specs" id="d-specs"></dl>
+      <div class="checks" id="d-checks"></div>
+      <div class="controls">
+        <label for="xray"><input type="checkbox" id="xray">See through the printed parts</label>
+        <label for="apart"><input type="checkbox" id="apart">Pull the parts apart</label>
+        <label for="beam"><input type="checkbox" id="beam" checked>Show the IR beam</label>
+        <label for="devs"><input type="checkbox" id="devs" checked>Show ATOM, Unit IR and cables</label>
+      </div>
+    </aside>
+  </section>
+
+  <section class="picker" aria-label="The ten designs">
+    <div class="picker-head"><h2>The 10 designs</h2><p>Same 40° tilt and the same folded ribbon in all of them. They differ in shape, footprint and how they open.</p></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="picker" aria-label="Comparison">
+    <div class="picker-head"><h2>Side by side</h2><p>Click a row to load it.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Design</th><th>Height</th><th>Footprint (W × D)</th><th>Parts</th><th>Opens by</th><th>Spare folds</th><th>Checks</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="picker" aria-label="Common to all ten">
+    <div class="picker-head"><h2>The same in all ten</h2></div>
+    <div class="same">
+      <div><b>About 25 mm is the floor</b><p>The Unit IR is 24 mm wide. Tilted 40° it rises 21.5 mm on its own. Add the 2 mm floor and the lip over its face, and every design lands at 25 ± 0.4 mm.</p></div>
+      <div><b>The IR is held by a lip</b><p>A 1.2 mm lip goes round the edge of the Unit IR's face. The window shows the LED and the receiver; the rest stays covered. It goes in from inside before the case is closed.</p></div>
+      <div><b>One cable comes out</b><p>The USB-C plug pushes through a 12.5 × 8 mm opening into the ATOM. That power cable is the only thing outside. The Grove ribbon stays fully inside, checked with sight lines in 42 directions from all four of its long edges.</p></div>
+      <div><b>The flat ribbon, laid as it really lies</b><p>Modelled as your 4-wire ribbon, 5.0 × 1.25 mm, and checked again at 5.4 × 1.4 mm. It only bends across its flat side. Two flat 45° folds take it along the floor behind the ATOM, under the USB plug. It twists onto its edge only to meet the IR's plug, at 18° per mm at most.</p></div>
+      <div><b>All 200 mm, spare included</b><p>About 12 mm sits inside the two plugs, so 188 mm is laid in. The spare (about 110 mm) folds into a neat five-layer zig-zag stack in its own pocket beside the ATOM. Each bend in the stack is a soft 1.25 mm radius, not a crease.</p></div>
+      <div><b>No moving parts</b><p>No hinge, knob, bolt or washers. The angle is part of the print, so it can't slip.</p></div>
+      <div><b>Checked before you print</b><p>Each design was checked for fit, room for the whole ribbon at both sizes, the hidden ribbon, a clear IR beam (15° cone), 1.5 mm minimum walls, and ribbon twist and fold radius. The sleeve was also checked for its slide-in path.</p></div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const T=window.THREE,$=s=>document.querySelector(s);
+if(!T){$('#viewer').innerHTML='<p class="err">The 3D viewer could not load. Check your connection and reload.</p>';return;}
+const COL={body:0x2f8f86,second:0x7cc9bf,atom:0x9aa0a6,usb:0x2b2e31,ir:0xe4e6e4,led:0xc9d6df,rx:0x202326,cable:0xd4a72c};
+const OPENS={base:'Base plate clicks on',half:'Two halves press together',sleeve:'Slides in, end cap'};
+function mat(c,o){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:0,flatShading:true},o||{}));}
+const M={body:mat(COL.body),second:mat(COL.second),atom:mat(COL.atom,{roughness:.5}),usb:mat(COL.usb),ir:mat(COL.ir,{roughness:.5}),
+  led:mat(COL.led,{roughness:.15}),rx:mat(COL.rx,{roughness:.3}),cable:mat(COL.cable,{flatShading:false}),
+  beam:new T.MeshBasicMaterial({color:0xff3b2f,transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide})};
+const WIRE=[0x1d1f22,0xd23a2f,0xf0f0ec,0xe2b007].map(c=>mat(c,{flatShading:false,roughness:.45}));
+function b64(s,Ty){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Ty(u.buffer);}
+function geo(p){let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(b64(p.v,Float32Array),3));
+  g.setIndex(new T.BufferAttribute(b64(p.i,p.i32?Uint32Array:Uint16Array),1));g=g.toNonIndexed();g.computeVertexNormals();return g;}
+function lights(sc){sc.add(new T.HemisphereLight(0xffffff,0x6d7a78,.75));const d=new T.DirectionalLight(0xffffff,.75);d.position.set(60,120,90);sc.add(d);
+  const d2=new T.DirectionalLight(0xffffff,.25);d2.position.set(-80,40,-60);sc.add(d2);}
+
+let DATA=null,cache={};
+function layoutGroup(L){ // devices + cable, shared by concepts with the same layout
+  const g=new T.Group();g.userData.dev=true;
+  [['atom','atom'],['usb','usb'],['ir','ir'],['led','led'],['rx','rx']].forEach(([k,m])=>g.add(new T.Mesh(geo(L[k]),M[m])));
+  L.wires.forEach((w,i)=>g.add(new T.Mesh(geo(w),WIRE[i])));     // the flat Grove ribbon: 4 wires side by side
+  // IR beam: 15 deg cone, 70 mm along the aim
+  const len=70,r=len*Math.tan(15*Math.PI/180),cg=new T.ConeGeometry(r,len,40,1,true);cg.translate(0,-len/2,0);cg.rotateX(Math.PI);
+  const beam=new T.Mesh(cg,M.beam);beam.position.fromArray(L.led_pt);beam.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3().fromArray(L.aim));
+  beam.userData.beam=true;g.add(beam);return g;}
+function build(c,forThumb){
+  const g=new T.Group(),L=DATA.layouts[c.layout];
+  c.parts.forEach((p,i)=>{const m=new T.Mesh(geo(p.mesh),i===0?M.body:M.second);m.userData.part=i;g.add(m);});
+  g.add(layoutGroup(L));return g;}
+function explode(g,c,on){g.children.forEach(o=>{if(o.userData.part===1){
+  o.position.set(0,0,0);if(on){if(c.split==='sleeve')o.position.x=22;else o.position.y=-18;}}});}
+function center(g){const b=new T.Box3();g.traverse(o=>{if(o.isMesh&&!o.userData.beam&&!(o.parent&&o.parent.userData.dev&&o.material===M.usb))b.expandByObject(o);});return b;}
+function aim(cam,b,scale){const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()).length()*(scale||1);
+  cam.position.set(c.x+s*.95,c.y+s*.85,c.z+s*1.25);cam.near=1;cam.far=4000;cam.lookAt(c);cam.updateProjectionMatrix();return c;}
+
+fetch('concepts.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{DATA=d;start();})
+  .catch(e=>{$('#viewer').innerHTML='<p class="err">The models could not load ('+e.message+'). Reload the page to try again.</p>';});
+
+function start(){
+  const cs=DATA.concepts,pass=cs.filter(c=>c.stats.ok).length;$('#kpi-pass').textContent=pass+' / '+cs.length+' pass';
+  // cards and table rows
+  const grid=$('#grid'),rows=$('#rows');
+  cs.forEach(c=>{const s=c.stats;
+    const b=document.createElement('button');b.className='card';b.type='button';b.id='card-'+c.id;b.setAttribute('aria-pressed','false');
+    b.innerHTML=`<div class="thumb"><img alt="${c.name} design" width="480" height="360"><span class="letter">${c.id.toUpperCase()}</span></div>
+      <div class="txt"><span class="nm">${c.name}</span><span class="ln">${c.card}</span><span class="mt">${s.height} mm tall · ${s.footprint[0]} × ${s.footprint[1]} mm</span></div>`;
+    b.addEventListener('click',()=>select(c.id,true));grid.appendChild(b);c.btn=b;
+    const tr=document.createElement('tr');tr.innerHTML=`<td class="mono">${c.id.toUpperCase()}</td><td>${c.name}</td><td class="mono">${s.height} mm</td>
+      <td class="mono">${s.footprint[0]} × ${s.footprint[1]} mm</td><td class="mono">${s.parts}</td><td>${OPENS[c.split]}</td><td class="mono">5 × ${s.ribbon.pass_mm} mm</td>
+      <td>${s.ok?'<span class="chip">all pass</span>':'<span class="chip bad">see notes</span>'}</td>`;
+    tr.addEventListener('click',()=>select(c.id,true));rows.appendChild(tr);});
+  // thumbnails
+  let tr=null;try{tr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){}
+  if(!tr){$('#viewer').innerHTML='<p class="err">This browser has WebGL turned off, so the 3D models can\'t be shown.</p>';return;}
+  tr.setPixelRatio(1);tr.setSize(480,360);const ts=new T.Scene();lights(ts);const tc=new T.PerspectiveCamera(30,4/3,1,4000);
+  cs.forEach(c=>{const g=build(c,true);g.traverse(o=>{if(o.userData.beam)o.visible=false;});ts.add(g);aim(tc,center(g),1.02);tr.render(ts,tc);
+    c.btn.querySelector('img').src=tr.domElement.toDataURL('image/png');ts.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());});
+  tr.dispose();if(tr.forceContextLoss)tr.forceContextLoss();
+  // main viewer
+  const cv=$('#cv'),vw=$('#viewer'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  const sc=new T.Scene();lights(sc);const cam=new T.PerspectiveCamera(30,4/3,1,4000);
+  const ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=false;ctl.addEventListener('change',draw);
+  function draw(){R.render(sc,cam);}
+  new ResizeObserver(()=>{const r=vw.getBoundingClientRect();if(!r.width||!r.height)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();draw();}).observe(vw);
+  let cur=null,curC=null;
+  function apply(){if(!cur)return;const x=$('#xray').checked;
+    [M.body,M.second].forEach(m=>{m.transparent=x;m.opacity=x?.22:1;m.depthWrite=!x;m.needsUpdate=true;});
+    explode(cur,curC,$('#apart').checked);
+    cur.traverse(o=>{if(o.userData.beam)o.visible=$('#beam').checked;if(o.userData.dev)o.visible=$('#devs').checked;});draw();}
+  ['xray','apart','beam','devs'].forEach(id=>$('#'+id).addEventListener('change',apply));
+  function select(id,user){const c=cs.find(x=>x.id===id)||cs[0];
+    if(cur){sc.remove(cur);cur.traverse(o=>o.geometry&&o.geometry.dispose());}
+    cur=build(c);curC=c;sc.add(cur);ctl.target.copy(aim(cam,center(cur),1.6));ctl.update();
+    const s=c.stats;$('#d-id').textContent='Design '+c.id.toUpperCase();$('#d-name').textContent=c.name;$('#d-tag').textContent=c.tag;
+    $('#d-specs').innerHTML=`<dt>Height</dt><dd>${s.height} mm</dd><dt>Footprint</dt><dd>${s.footprint[0]} × ${s.footprint[1]} mm</dd>
+      <dt>Printed parts</dt><dd>${s.parts} · ${c.parts.map(p=>p.name).join(' + ')}</dd><dt>Opens by</dt><dd>${OPENS[c.split]}</dd>
+      <dt>Grove ribbon</dt><dd>${s.route_mm} mm laid in; spare in 5 folds of ${s.ribbon.pass_mm} mm</dd>
+      <dt>Ribbon twist</dt><dd>${s.twist}° per mm max, folds r ${s.bend_mm} mm</dd><dt>IR tilt</dt><dd>${DATA.tilt}° fixed</dd>`;
+    const ck=[['Parts fit',s.fit_mm3<.05],['Whole ribbon fits',s.cable_mm3<.05&&Math.abs(s.route_mm-188)<.5],['Ribbon hidden',s.seen===0],['Twist ≤ 20°/mm',s.twist<=20],['IR beam clear',s.beam_hits===0],['Walls ≥ 1.5 mm',s.wall_leak_mm3<1]];
+    if('slide_mm3' in s)ck.push(['Slides in',s.slide_mm3<.05]);
+    $('#d-checks').innerHTML=ck.map(([t,ok])=>`<span class="chip${ok?'':' bad'}">${ok?'✓':'✗'} ${t}</span>`).join('');
+    cs.forEach(x=>x.btn.setAttribute('aria-pressed',String(x===c)));apply();
+    if(user){try{history.replaceState(null,'','#'+c.id);}catch(e){}
+      if(vw.getBoundingClientRect().top<0)vw.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}}
+  const fromHash=()=>{const h=(location.hash||'').slice(1).toLowerCase();return cs.some(c=>c.id===h)?h:'a';};
+  window.addEventListener('hashchange',()=>select(fromHash(),false));select(fromHash(),false);
+}
+})();
+</script>

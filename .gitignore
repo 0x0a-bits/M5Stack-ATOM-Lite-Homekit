@@ -14,4 +14,9 @@ firmware/
 
 # Build outputs (the STLs themselves are committed)
 housing/*.zip
+housing/**/*.zip
 housing/viewer/parts/
+
+# Website build output (run: python site/build_site.py)
+site/public/
+site/artifact_page.html

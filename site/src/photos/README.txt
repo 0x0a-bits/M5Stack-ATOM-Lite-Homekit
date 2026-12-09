@@ -1,0 +1,1 @@
+Put photos here, named after the slots: old-pi, old-broadlink, case-hero, home-fan, home-light, case-1, case-2, case-3, mounted, esptool, haa-setup, home-pair (.jpg/.png/.webp). Then run: python site/build_site.py
